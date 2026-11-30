@@ -171,44 +171,76 @@ namespace MeasureConverter {
             return std::nullopt;
         }
 
+        // Примерные массы штучных продуктов в граммах (съедобная часть).
+        // 0: для этого размера значения нет.
+        struct PieceWeight {
+            const char* name;
+            double small_size;
+            double medium_size;  // также "piece" и число без единицы
+            double large_size;
+        };
+
+        // Порядок важен: более длинные названия стоят раньше коротких
+        // (eggplant до egg, sweet potato до potato).
+        const PieceWeight kPieceWeights[] = {
+            {"eggplant", 350, 450, 550},
+            {"egg white", 27, 33, 38},
+            {"egg yolk", 14, 17, 20},
+            {"egg", 40, 50, 60},
+            {"sweet potato", 100, 130, 200},
+            {"potato", 100, 150, 250},
+            {"cherry tomato", 12, 17, 22},
+            {"tomato puree", 0, 0, 0},
+            {"tomato", 90, 120, 180},
+            {"spring onion", 10, 15, 25},
+            {"red onion", 70, 110, 150},
+            {"onion", 70, 110, 150},
+            {"shallot", 20, 30, 45},
+            {"carrot", 50, 60, 75},
+            {"red pepper flakes", 0, 0, 0},
+            {"bell pepper", 90, 120, 160},
+            {"red pepper", 90, 120, 160},
+            {"green pepper", 90, 120, 160},
+            {"yellow pepper", 90, 120, 160},
+            {"chilli", 5, 15, 25},
+            {"chili", 5, 15, 25},
+            {"cucumber", 200, 300, 400},
+            {"courgette", 120, 200, 320},
+            {"zucchini", 120, 200, 320},
+            {"aubergine", 350, 450, 550},
+            {"avocado", 120, 150, 200},
+            {"mushroom", 10, 18, 25},
+            {"leek", 60, 90, 150},
+            {"celery", 20, 40, 60},
+            {"pineapple", 0, 900, 0},
+            {"apple", 150, 180, 220},
+            {"banana", 100, 118, 135},
+            {"lemon", 60, 85, 110},
+            {"lime", 45, 65, 85},
+            {"orange", 100, 130, 180},
+            {"pear", 140, 175, 230},
+            {"peach", 130, 150, 175},
+            {"plum", 50, 65, 80},
+            {"kiwi", 60, 75, 90},
+            {"chicken breast", 130, 175, 230},
+            {"chicken thigh", 80, 110, 140},
+            {"chicken leg", 180, 230, 300},
+            {"sausage", 45, 65, 90},
+            {"tortilla", 30, 45, 70},
+            {"bay lea", 0.2, 0.2, 0.2},
+            {"parsley", 0, 2, 0},
+        };
+
         std::optional<double> get_unit_weight(
             const std::string& raw_name,
             MeasureUnit unit
         ) {
             const std::string name = normalize(raw_name);
 
-            if (contains(name, "egg") &&
-                (unit == MeasureUnit::PIECE ||
-                    unit == MeasureUnit::SMALL ||
-                    unit == MeasureUnit::MEDIUM ||
-                    unit == MeasureUnit::LARGE)) {
-
-                if (unit == MeasureUnit::SMALL)
-                    return 40.0;
-
-                if (unit == MeasureUnit::LARGE)
-                    return 60.0;
-
-                return 50.0;
-            }
-
-            if (contains(name, "potato")) {
-                if (unit == MeasureUnit::SMALL)
-                    return 100.0;
-
-                if (unit == MeasureUnit::MEDIUM)
-                    return 150.0;
-
-                if (unit == MeasureUnit::LARGE)
-                    return 250.0;
-
-                if (unit == MeasureUnit::PIECE)
-                    return 150.0;
-            }
-
             if (contains(name, "garlic") &&
-                unit == MeasureUnit::CLOVE) {
-                return 3.0;
+                (unit == MeasureUnit::CLOVE || unit == MeasureUnit::PIECE)) {
+                return contains(name, "powder")
+                    ? std::nullopt : std::optional<double>(3.0);
             }
 
             if (contains(name, "bacon") &&
@@ -221,9 +253,17 @@ namespace MeasureConverter {
                 return 30.0;
             }
 
-            if (contains(name, "parsley") &&
-                unit == MeasureUnit::PIECE) {
-                return 2.0;
+            for (const PieceWeight& entry : kPieceWeights) {
+                if (!contains(name, entry.name)) continue;
+
+                double weight = 0.0;
+                if (unit == MeasureUnit::SMALL) weight = entry.small_size;
+                else if (unit == MeasureUnit::LARGE) weight = entry.large_size;
+                else if (unit == MeasureUnit::MEDIUM ||
+                    unit == MeasureUnit::PIECE) weight = entry.medium_size;
+
+                if (weight <= 0.0) return std::nullopt;
+                return weight;
             }
 
             return std::nullopt;

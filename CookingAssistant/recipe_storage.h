@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -19,8 +20,10 @@ void reset_menu_used_ids();
 std::unordered_set<std::string> load_seen_recipe_ids();
 void save_favorite_recipe(const Dish& dish);
 std::vector<Dish> load_favorite_recipes();
-void save_favorite_menu(const std::vector<Dish>& dishes);
+bool save_favorite_menu(const std::vector<Dish>& dishes);
 std::vector<std::vector<Dish>> load_favorite_menus();
+bool delete_favorite_menu(std::size_t index);
+bool delete_all_data();
 void like_recipe(const Dish& dish);
 void dislike_recipe(const Dish& dish, User& user);
 

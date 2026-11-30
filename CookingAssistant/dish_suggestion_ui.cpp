@@ -11,16 +11,36 @@
 #include "food_data_central.h"
 #include "profile_manager.h"
 #include "recipe_storage.h"
+#include "app_limits.h"
+#include "nutrition_check.h"
 
 namespace UI {
 
-std::string choose_meal_category() {
-  std::cout << "Choose meal category:\n"
-            << "1. Breakfast\n2. Lunch\n3. Snack\n4. Dinner\n";
-  const int choice = read_menu_option(1, 4);
+std::optional<std::string> choose_meal_category() {
+  std::cout << "\n--- Quick dish selection ---\n"
+            << "1. Breakfast\n2. Lunch\n3. Dinner\n4. Snack\n5. Back\n";
+  const int choice = read_menu_option(1, 5);
   static const std::vector<std::string> categories = {
-      "breakfast", "lunch", "snack", "dinner"};
+      "breakfast", "lunch", "dinner", "snack"};
+  if (choice == 5) {
+    return std::nullopt;
+  }
   return categories[choice - 1];
+}
+
+void quick_selection_menu(User& user) {
+  while (const std::optional<std::string> category = choose_meal_category()) {
+    Picker::Selection selection =
+        Picker::find_suitable_dish(user, *category, false);
+    if (selection.dish.has_value()) {
+      show_result(*selection.dish, user);
+    } else if (selection.network != Http::NetStatus::Ok) {
+      std::cout << Http::describe(selection.network) << '\n';
+    } else {
+      std::cout << "No new suitable recipes were found. Try another meal or "
+                   "review your restrictions.\n";
+    }
+  }
 }
 
 void show_result(Dish& dish, User& user, bool allow_feedback) {
@@ -39,6 +59,7 @@ void show_result(Dish& dish, User& user, bool allow_feedback) {
     std::cout << "CUISINE: " << dish.area << '\n';
   }
 
+  std::cout << "\n" << Limits::kIngredientWarning << "\n";
   std::cout << "\nINGREDIENTS:\n";
   for (const Ingredient& ingredient : dish.ingredients) {
     std::cout << " - " << ingredient.name;
@@ -56,9 +77,8 @@ void show_result(Dish& dish, User& user, bool allow_feedback) {
             << "Carbohydrates: " << dish.total_nutrition.carbohydrates
             << " g\n";
 
-  if (!dish.nutrition_complete) {
-    std::cout << "\nWarning: nutrition data is incomplete. "
-              << "Some ingredients could not be calculated.\n";
+  for (const std::string& problem : NutritionCheck::find_problems(dish)) {
+    std::cout << "Warning: " << problem << ".\n";
   }
 
   std::cout << "\nINSTRUCTIONS:\n";
@@ -98,16 +118,27 @@ void show_result(Dish& dish, User& user, bool allow_feedback) {
 }
 
 std::vector<Dish> show_daily_menu(
-    User& user, std::unordered_set<std::string>* used_ids) {
-  std::vector<std::optional<Dish>> selected =
-      Picker::suggest_daily_menu(user, used_ids);
+    User& user, std::unordered_set<std::string>* used_ids,
+    Http::NetStatus* network) {
+  Picker::DailyMenu selected = Picker::suggest_daily_menu(user, used_ids);
   std::vector<Dish> menu;
-  for (std::optional<Dish>& dish : selected) {
+  for (std::optional<Dish>& dish : selected.dishes) {
     if (!dish.has_value()) {
       continue;
     }
     show_result(*dish, user);
     menu.push_back(std::move(*dish));
+  }
+  if (selected.network != Http::NetStatus::Ok) {
+    std::cout << Http::describe(selected.network) << '\n';
+    if (!menu.empty()) {
+      std::cout << "The menu uses only the recipes that were available.\n";
+    }
+  } else if (menu.size() < selected.dishes.size()) {
+    std::cout << "No suitable dishes were found for some meals.\n";
+  }
+  if (network != nullptr) {
+    *network = selected.network;
   }
   return menu;
 }
@@ -130,7 +161,8 @@ void show_weekly_menu(User& user) {
   for (int day = 1; day <= 7; ++day) {
     std::cout << "\n================ DAY " << day
               << " ================\n";
-    std::vector<Dish> daily_menu = show_daily_menu(user, &used_ids);
+    Http::NetStatus network = Http::NetStatus::Ok;
+    std::vector<Dish> daily_menu = show_daily_menu(user, &used_ids, &network);
     for (const Dish& dish : daily_menu) {
       const bool is_saved = std::any_of(
           saved_recipes.begin(), saved_recipes.end(),
@@ -140,36 +172,62 @@ void show_weekly_menu(User& user) {
       }
     }
     weekly_menu.insert(weekly_menu.end(), daily_menu.begin(), daily_menu.end());
+    if (daily_menu.empty() && network != Http::NetStatus::Ok) {
+      break;
+    }
   }
 
+  if (weekly_menu.empty()) {
+    return;
+  }
   std::cout << "Save this weekly menu to favorites? (1. Yes / 2. No)\n";
   if (read_menu_option(1, 2) == 1) {
-    RecipeStorage::save_favorite_menu(weekly_menu);
-    std::cout << "Weekly menu saved.\n";
+    std::cout << (RecipeStorage::save_favorite_menu(weekly_menu)
+                      ? "Weekly menu saved.\n"
+                      : "The menu was not saved.\n");
   }
 }
 
 void show_saved_menus(User& user) {
-  const std::vector<std::vector<Dish>> menus =
-      RecipeStorage::load_favorite_menus();
-  if (menus.empty()) {
-    std::cout << "There are no favorite menus yet.\n";
-    return;
-  }
-
-  for (std::size_t index = 0; index < menus.size(); ++index) {
-    std::cout << "\nMenu " << index + 1 << ":\n";
-    for (const Dish& dish : menus[index]) {
-      std::cout << " - " << dish.name << " (" << dish.category << ")\n";
+  while (true) {
+    const std::vector<std::vector<Dish>> menus =
+        RecipeStorage::load_favorite_menus();
+    if (menus.empty()) {
+      std::cout << "There are no saved menus yet.\n";
+      return;
     }
-  }
-  std::cout << "Enter menu number to view it or 0 to return.\n";
-  const int choice = read_menu_option(0, static_cast<int>(menus.size()));
-  if (choice == 0) {
-    return;
-  }
-  for (Dish dish : menus[choice - 1]) {
-    show_result(dish, user, false);
+
+    std::cout << "\n--- Saved menus ---\n";
+    for (std::size_t index = 0; index < menus.size(); ++index) {
+      std::cout << "Menu " << index + 1 << " (" << menus[index].size()
+                << " dishes):\n";
+      for (const Dish& dish : menus[index]) {
+        std::cout << " - " << dish.name << " (" << dish.category << ")\n";
+      }
+    }
+    std::cout << "1. Open a menu\n2. Delete a menu\n3. Back\n";
+    const int action = read_menu_option(1, 3);
+    if (action == 3) {
+      return;
+    }
+    std::cout << "Enter menu number or 0 to cancel.\n";
+    const int choice = read_menu_option(0, static_cast<int>(menus.size()));
+    // На конце ввода read_menu_option возвращает максимум: не удаляем.
+    if (choice == 0 || !std::cin) {
+      continue;
+    }
+    if (action == 1) {
+      for (Dish dish : menus[choice - 1]) {
+        show_result(dish, user, false);
+      }
+    } else {
+      std::cout << "Delete menu " << choice << "? (1. Yes / 2. No)\n";
+      if (read_menu_option(1, 2) == 1) {
+        std::cout << (RecipeStorage::delete_favorite_menu(choice - 1)
+                          ? "Menu deleted.\n"
+                          : "The menu was not deleted.\n");
+      }
+    }
   }
 }
 

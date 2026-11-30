@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -28,18 +29,23 @@ void fill_age(User& user);
 void input_profile(User& user);
 void edit_profile(User& user);
 void profile_options(User& user);
+void reset_data(User& user);
+void show_about();
 std::vector<std::string> choose_categories(
     const std::string& section,
     const std::vector<std::pair<std::string, std::string>>& options);
 std::vector<std::string> add_category_from_json(
     std::vector<std::string> list, const std::string& section,
     const std::string& category, const nlohmann::json& rules);
-std::string choose_meal_category();
+// Пустое значение: пользователь выбрал "Back".
+std::optional<std::string> choose_meal_category();
+void quick_selection_menu(User& user);
 void show_result(Dish& dish, User& user, bool allow_feedback = true);
 std::vector<std::string> choose_allergens();
 std::vector<std::string> choose_products();
 std::vector<Dish> show_daily_menu(
-    User& user, std::unordered_set<std::string>* used_ids = nullptr);
+    User& user, std::unordered_set<std::string>* used_ids = nullptr,
+    Http::NetStatus* network = nullptr);
 void show_weekly_menu(User& user);
 void show_saved_menus(User& user);
 void show_saved_recipes(User& user);

@@ -10,3 +10,7 @@ Release/
 *.pch
 *.db
 *.ipch
+build/
+survey_raw/
+*_PRIVATE.csv
+*.tmp

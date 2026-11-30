@@ -77,8 +77,10 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -95,8 +97,10 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -111,18 +115,16 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
-    <PreBuildEvent>
-      <Command>if not exist "$(OutDir)data" mkdir "$(OutDir)data"
-copy /Y "$(ProjectDir)data\cookingassistant_foods.sqlite" "$(OutDir)data\cookingassistant_foods.sqlite"</Command>
-    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -133,8 +135,10 @@ copy /Y "$(ProjectDir)data\cookingassistant_foods.sqlite" "$(OutDir)data\cooking
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -143,6 +147,11 @@ copy /Y "$(ProjectDir)data\cookingassistant_foods.sqlite" "$(OutDir)data\cooking
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CookingAssistant\allergens.cpp" />
+    <ClCompile Include="CookingAssistant\file_utils.cpp" />
+    <ClCompile Include="CookingAssistant\http_client.cpp" />
+    <ClCompile Include="CookingAssistant\nutrition_check.cpp" />
+    <ClCompile Include="CookingAssistant\recipe_storage.cpp" />
     <ClCompile Include="CookingAssistant\auxiliary.cpp" />
     <ClCompile Include="CookingAssistant\cooking_assistant.cpp" />
     <ClCompile Include="CookingAssistant\dish_suggestion_ui.cpp" />
@@ -159,6 +168,13 @@ copy /Y "$(ProjectDir)data\cookingassistant_foods.sqlite" "$(OutDir)data\cooking
     <ClCompile Include="CookingAssistant\user.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CookingAssistant\allergens.h" />
+    <ClInclude Include="CookingAssistant\file_utils.h" />
+    <ClInclude Include="CookingAssistant\http_client.h" />
+    <ClInclude Include="CookingAssistant\nutrition_check.h" />
+    <ClInclude Include="CookingAssistant\recipe_storage.h" />
+    <ClInclude Include="CookingAssistant\app_limits.h" />
+    <ClInclude Include="CookingAssistant\console.h" />
     <ClInclude Include="CookingAssistant\auxiliary.h" />
     <ClInclude Include="CookingAssistant\dishes.h" />
     <ClInclude Include="CookingAssistant\enums.h" />
@@ -187,6 +203,11 @@ copy /Y "$(ProjectDir)data\cookingassistant_foods.sqlite" "$(OutDir)data\cooking
     <None Include="meal_rules.json" />
     <None Include="survey_results.json" />
   </ItemGroup>
+  <!-- Файлы данных кладутся рядом с exe, чтобы релиз запускался из любой папки. -->
+  <Target Name="CopyDataFiles" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)meal_rules.json;$(ProjectDir)survey_results.json" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)data\cookingassistant_foods.sqlite" DestinationFolder="$(OutDir)data" SkipUnchangedFiles="true" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

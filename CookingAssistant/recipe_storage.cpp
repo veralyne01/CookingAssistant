@@ -2,11 +2,14 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iostream>
+#include <system_error>
 #include <unordered_set>
 #include <utility>
 
 #include <nlohmann/json.hpp>
 
+#include "file_utils.h"
 #include "user.h"
 
 namespace RecipeStorage {
@@ -18,7 +21,7 @@ const char kLocalRecipesFile[] = "local_recipes.json";
 const char kFavoritesFile[] = "favorites.json";
 
 json read_json(const std::string& filename, const json& fallback) {
-  std::ifstream file(filename);
+  std::ifstream file(FileUtils::data_path(filename));
   if (!file.is_open()) {
     return fallback;
   }
@@ -30,11 +33,13 @@ json read_json(const std::string& filename, const json& fallback) {
   }
 }
 
-void write_json(const std::string& filename, const json& value) {
-  std::ofstream file(filename);
-  if (file.is_open()) {
-    file << value.dump(2);
+bool write_json(const std::string& filename, const json& value) {
+  const bool saved = FileUtils::write_file_atomic(
+      FileUtils::data_path(filename), value.dump(2));
+  if (!saved) {
+    std::cerr << "Failed to save " << filename << "!\n";
   }
+  return saved;
 }
 
 json dish_to_json(const Dish& dish) {
@@ -274,7 +279,10 @@ std::vector<Dish> load_favorite_recipes() {
   return dishes;
 }
 
-void save_favorite_menu(const std::vector<Dish>& dishes) {
+bool save_favorite_menu(const std::vector<Dish>& dishes) {
+  if (dishes.empty()) {
+    return false;
+  }
   json data = load_favorites_data();
   if (!data.contains("menus") || !data.at("menus").is_array()) {
     data["menus"] = json::array();
@@ -284,7 +292,7 @@ void save_favorite_menu(const std::vector<Dish>& dishes) {
     menu.push_back(dish_to_json(dish));
   }
   data["menus"].push_back(std::move(menu));
-  write_json(kFavoritesFile, data);
+  return write_json(kFavoritesFile, data);
 }
 
 std::vector<std::vector<Dish>> load_favorite_menus() {
@@ -306,6 +314,36 @@ std::vector<std::vector<Dish>> load_favorite_menus() {
     menus.push_back(std::move(menu));
   }
   return menus;
+}
+
+bool delete_favorite_menu(std::size_t index) {
+  json data = load_favorites_data();
+  if (!data.contains("menus") || !data.at("menus").is_array()) {
+    return false;
+  }
+  // Индекс считается так же, как в load_favorite_menus: только массивы.
+  json& menus = data["menus"];
+  std::size_t current = 0;
+  for (auto it = menus.begin(); it != menus.end(); ++it) {
+    if (!it->is_array()) {
+      continue;
+    }
+    if (current++ == index) {
+      menus.erase(it);
+      return write_json(kFavoritesFile, data);
+    }
+  }
+  return false;
+}
+
+bool delete_all_data() {
+  bool success = true;
+  for (const char* name : {kLocalRecipesFile, kFavoritesFile}) {
+    std::error_code error;
+    std::filesystem::remove(FileUtils::data_path(name), error);
+    success = success && !error;
+  }
+  return success;
 }
 
 void like_recipe(const Dish& dish) {

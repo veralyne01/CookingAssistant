@@ -3,10 +3,16 @@
 
 #include <sqlite3.h>
 
+#include "file_utils.h"
+
 namespace SQLManager {
 	void fill_nutrients(std::vector<Ingredient>& ingredients) {
 		sqlite3* db = nullptr;
-		int result = sqlite3_open_v2("data/cookingassistant_foods.sqlite", &db,
+		// SQLite ожидает путь в UTF-8.
+		const auto utf8 =
+			FileUtils::data_path("data/cookingassistant_foods.sqlite").u8string();
+		const std::string db_path(utf8.begin(), utf8.end());
+		int result = sqlite3_open_v2(db_path.c_str(), &db,
 			SQLITE_OPEN_READONLY, nullptr);
 		if (result != SQLITE_OK) {
 			if (db != nullptr) {

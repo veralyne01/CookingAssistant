@@ -9,6 +9,9 @@
 #include <cstdlib>
 #include <limits>
 #include "profile_manager.h"
+#include "recipe_storage.h"
+#include "app_limits.h"
+#include "console.h"
 #include "meal_db_search.h"
 #include <nlohmann/json.hpp>
 
@@ -17,9 +20,9 @@ using json = nlohmann::json;
 namespace UI {
 	void fill_gender(User& user) {
 		char g;
-		system("cls");
+		clear_screen();
 		std::cout << "Choose your gender: enter M for male or F for female\n" << "> ";
-		std::cin >> g;
+		if (!(std::cin >> g)) return;
 		if (g == 'M' || g == 'm') user.gender = "male";
 		else if (g == 'F' || g == 'f') user.gender = "female";
 		else {
@@ -28,16 +31,16 @@ namespace UI {
 		}
 	}
 	void fill_name(User& user) {
-		system("cls");
+		clear_screen();
 		std::cout << "Please, enter your name:\n" << "> ";
 		std::cin >> user.name;
 
 	}
 	void fill_target(User& user) {
-		system("cls");
+		clear_screen();
 		char t;
 		std::cout << "Choose your target:\n1. I want to lose weight\n2. I want to stay fit\n3. I want to gain weight\n" << "> ";
-		std::cin >> t;
+		if (!(std::cin >> t)) return;
 		if (t == '1') user.target = "weight_loss";
 		else if (t == '2') user.target = "maintenance";
 		else if (t == '3') user.target = "weight_gain";
@@ -45,7 +48,7 @@ namespace UI {
 	}
 
 	void fill_weight(User& user) {
-		system("cls");
+		clear_screen();
 		const double min_weight = 20.0;
 		const double max_weight = 300.0;
 		double value;
@@ -72,7 +75,7 @@ namespace UI {
 	}
 
 	void fill_height(User& user) {
-		system("cls");
+		clear_screen();
 		const double min_height = 1.0;
 		const double max_height = 2.5;
 		double value;
@@ -99,13 +102,13 @@ namespace UI {
 	}
 
 	void fill_age(User& user) {
-		system("cls");
-		const int min_age = 1;
-		const int max_age = 100;
+		clear_screen();
+		const int min_age = Limits::kMinAge;
+		const int max_age = Limits::kMaxAge;
 		int value;
 
 		while (true) {
-			std::cout << "Enter your age:\n> ";
+			std::cout << "Enter your age (" << min_age << "-" << max_age << "):\n> ";
 			if (!(std::cin >> value)) {
 				if (std::cin.eof()) return;
 				std::cin.clear();
@@ -117,7 +120,7 @@ namespace UI {
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
 			if (value < min_age || value > max_age) {
-				std::cout << "Age is out of boundaries!\n";
+				std::cout << "Age must be between " << min_age << " and " << max_age << "!\n";
 				continue;
 			}
 			user.age = value;
@@ -125,12 +128,12 @@ namespace UI {
 		}
 	}
 	void fill_activity_level(User& user) {
-		system("cls");
+		clear_screen();
 		char t;
 		std::cout << "Choose your activity level:\n1. I do desk work and don't go to workouts\n2. I go to moderate-intensity workouts 1-2 times a week\n" <<
 			"3. I go to moderate-intensity workouts 3-5 times a week\n4. I train intensely almost every day or do physical labor\n" <<
 			"5. I train every day and work in a physically demanding job\n" << "> ";
-		std::cin >> t;
+		if (!(std::cin >> t)) return;
 		if (t == '1') user.activity_level = "no_activity";
 		else if (t == '2') user.activity_level = "light_exertion";
 		else if (t == '3') user.activity_level = "regular_workouts";
@@ -140,28 +143,40 @@ namespace UI {
 	}
 
 	void ask_calorie_norm(User& user) {
-		int cal = User::count_target_calories(user);
-		std::cout << "\nSuggested calorie norm: " << cal << ". Would you like to change it (Y/N)?\n> ";
-		char g;
-		std::cin >> g;
-		if (g == 'Y' || g == 'y') fill_calorie_norm(user, cal);
-		else if (g == 'N' || g == 'n') {
-			user.calorie_norm = cal;
-			std::cout << "Calorie norm saved!\n";
+		const int cal = static_cast<int>(User::count_target_calories(user));
+		if (cal <= 0) {
+			std::cout << "Fill in age, weight, height and activity level to get "
+				"a calorie norm.\n";
+			return;
 		}
-		else {
+		std::cout << "\n" << Limits::kMedicalDisclaimer << "\n";
+		while (true) {
+			std::cout << "Suggested calorie norm: " << cal
+				<< ". Would you like to change it (Y/N)?\n> ";
+			char answer = 0;
+			if (!(std::cin >> answer)) return;
+			if (answer == 'Y' || answer == 'y') {
+				fill_calorie_norm(user, cal);
+				return;
+			}
+			if (answer == 'N' || answer == 'n') {
+				user.calorie_norm = cal;
+				std::cout << "Calorie norm saved!\n";
+				return;
+			}
 			std::cout << "Invalid input! Please, try again\n";
-			std::cin >> g;
-			ask_calorie_norm(user);
 		}
 	}
 
-	void fill_calorie_norm(User& user, int cal) {
-		system("cls");
-		int value;
+	void fill_calorie_norm(User& user, int suggested) {
+		clear_screen();
+		const int min_value = User::min_calories(user);
+		const int max_value = Limits::kMaxCalories;
 
 		while (true) {
-			std::cout << "Enter calorie norm:\n> ";
+			std::cout << "Enter calorie norm (" << min_value << "-" << max_value
+				<< "):\n> ";
+			int value = 0;
 			if (!(std::cin >> value)) {
 				if (std::cin.eof()) return;
 				std::cin.clear();
@@ -169,23 +184,18 @@ namespace UI {
 				std::cout << "Invalid input! Please, try again\n";
 				continue;
 			}
-
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-			if (value < cal) {
-				std::cout << "An excessively low daily calorie intake can have a negative impact on your health. Do you really want to continue (Y/N)?\n";
-				char g;
-				std::cin >> g;
-				if (g == 'Y' || g == 'y') user.calorie_norm = value;
-				else if (g == 'N' || g == 'n') continue;
-				else {
-					std::cout << "Invalid input! Please, try again\n";
-					continue;
-				}
-			}
-			if (value <= 0) {
-				std::cout << "Invalid input! Please, try again\n";
+			if (value < min_value || value > max_value) {
+				std::cout << "The value is out of safe boundaries!\n";
 				continue;
+			}
+			if (value < suggested) {
+				std::cout << "A daily calorie intake below the suggested one can "
+					"harm your health. Do you really want to continue (Y/N)?\n> ";
+				char answer = 0;
+				if (!(std::cin >> answer)) return;
+				if (answer != 'Y' && answer != 'y') continue;
 			}
 			user.calorie_norm = value;
 			return;
@@ -274,7 +284,7 @@ namespace UI {
 			{"Chicken", "chicken"}
 		};
 
-		return choose_categories("allergens", options);
+		return choose_categories("categories", options);
 	}
 
 	std::vector<std::string> choose_products() {
@@ -302,7 +312,7 @@ namespace UI {
 	}
 
 	void profile_menu(User& user) {
-		system("cls");
+		clear_screen();
 		ProfileManager::read_user_from_file(user);
 		std::cout << "------------\n MY PROFILE\n------------\n";
 		std::cout << "Name:\t\t";
@@ -364,12 +374,29 @@ namespace UI {
         ProfileManager::save_user_to_file(user);
     }
 
+    void reset_data(User& user) {
+        std::cout << "This will delete your profile, liked and seen recipes and "
+            "all saved recipes and menus.\nContinue? (1. Yes / 2. No)\n";
+        if (read_menu_option(1, 2) != 1) {
+            std::cout << "Nothing was deleted.\n";
+            return;
+        }
+        const bool profile_removed = ProfileManager::delete_profile();
+        const bool data_removed = RecipeStorage::delete_all_data();
+        user = User{};
+        std::cout << (profile_removed && data_removed
+            ? "Profile and data have been reset.\n"
+            : "Some files could not be deleted. Check access rights.\n");
+    }
+
     void profile_options(User& user) {
-        std::cout << "\n1. New profile\n2. Edit profile\n3. Back\n";
-        switch (read_menu_option(1, 3)) {
+        std::cout << "\n1. New profile\n2. Edit profile\n"
+            "3. Reset profile and data\n4. Back\n";
+        switch (read_menu_option(1, 4)) {
         case 1: input_profile(user); break;
         case 2: edit_profile(user); break;
-        case 3: return;
+        case 3: reset_data(user); break;
+        default: return;
         }
     }
 

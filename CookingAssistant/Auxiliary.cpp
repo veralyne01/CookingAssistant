@@ -1,4 +1,6 @@
 #include "Auxiliary.h"
+#include "file_utils.h"
+#include <fstream>
 #include <algorithm>
 #include <cctype>
 #include <stdexcept>
@@ -13,7 +15,7 @@ namespace Auxiliary {
         return lower(text).find(lower(word)) != std::string::npos;
     }
     json load_json(const std::string& filename) {
-        std::ifstream file(filename);
+        std::ifstream file(FileUtils::data_path(filename));
         if (!file.is_open()) {
             throw std::runtime_error("Cannot open file: " + filename);
         }

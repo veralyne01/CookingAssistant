@@ -4,6 +4,7 @@
 #include "picker.h"
 #include "Auxiliary.h"
 #include "enums.h"
+#include "file_utils.h"
 
 #include <cmath>
 #include <algorithm>
@@ -162,7 +163,8 @@ double Reasoner::total_compliance(
     const std::string& meal_type
 ) {
     static const json survey = [] {
-        std::ifstream survey_file("survey_results.json");
+        std::ifstream survey_file(
+            FileUtils::data_path("survey_results.json"));
         if (!survey_file.is_open()) {
             return json::object();
         }

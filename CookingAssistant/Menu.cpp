@@ -4,6 +4,8 @@
 #include <iostream>
 #include <string>
 
+#include "app_limits.h"
+
 #include "profile_manager.h"
 #include "recipe_storage.h"
 
@@ -32,6 +34,22 @@ int read_menu_option(int min_value, int max_value) {
   }
 }
 
+void show_about() {
+  std::cout << "\n--- About ---\n"
+            << "Cooking Assistant picks recipes and builds daily and weekly "
+               "menus based on your profile, allergies and preferences.\n\n"
+            << "Data sources:\n"
+            << " - recipes: TheMealDB (themealdb.com);\n"
+            << " - nutrition: local SQLite database (estimated values, not "
+               "laboratory verified) and USDA FoodData Central;\n"
+            << " - preference weights: food habits survey (47 respondents).\n\n"
+            << "Warning: " << Limits::kMedicalDisclaimer << "\n"
+            << Limits::kIngredientWarning << "\n"
+            << "Press Enter to return.\n";
+  std::string ignored;
+  std::getline(std::cin, ignored);
+}
+
 void menu(User& user) {
   ProfileManager::read_user_from_file(user);
   while (true) {
@@ -45,30 +63,27 @@ void menu(User& user) {
               << "5. Saved menus\n"
               << "6. Search recipes\n"
               << "7. Saved recipes\n"
-              << "8. Exit\n";
+              << "8. About\n"
+              << "9. Exit\n";
 
-    switch (read_menu_option(1, 8)) {
+    switch (read_menu_option(1, 9)) {
       case 1:
         profile_menu(user);
         profile_options(user);
         break;
-      case 2: {
-        const std::string category = choose_meal_category();
-        std::optional<Dish> dish =
-            Picker::find_suitable_dish(user, category, false);
-        if (dish.has_value()) {
-          show_result(*dish, user);
-        } else {
-          std::cout << "No new suitable recipes were found.\n";
-        }
+      case 2:
+        quick_selection_menu(user);
         break;
-      }
       case 3: {
-        std::vector<Dish> daily_menu = show_daily_menu(user);
+        const std::vector<Dish> daily_menu = show_daily_menu(user);
+        if (daily_menu.empty()) {
+          break;
+        }
         std::cout << "Save this menu to favorites? (1. Yes / 2. No)\n";
         if (read_menu_option(1, 2) == 1) {
-          RecipeStorage::save_favorite_menu(daily_menu);
-          std::cout << "Menu saved.\n";
+          std::cout << (RecipeStorage::save_favorite_menu(daily_menu)
+                            ? "Menu saved.\n"
+                            : "The menu was not saved.\n");
         }
         break;
       }
@@ -85,6 +100,9 @@ void menu(User& user) {
         show_saved_recipes(user);
         break;
       case 8:
+        show_about();
+        break;
+      case 9:
         ProfileManager::save_user_to_file(user);
         return;
     }

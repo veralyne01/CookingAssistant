@@ -43,6 +43,9 @@
         "malt"
     ],
     "calorie_norm": 1370,
+    "disliked_dishes": [
+        "53503"
+    ],
     "disliked_products": [
         "cheese",
         "cheddar",

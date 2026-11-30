@@ -21,4 +21,5 @@ class User {
   static double count_appr_calories(const User& user);
   static double choose_coef(const std::string& level);
   static double count_target_calories(const User& user);
+  static int min_calories(const User& user);
 };

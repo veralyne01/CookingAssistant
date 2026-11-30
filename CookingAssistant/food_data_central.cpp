@@ -1,8 +1,4 @@
-#define NOMINMAX
-
-#include <windows.h>
-#include <winhttp.h>
-#pragma comment(lib, "winhttp.lib")
+#include <chrono>
 #include <iostream>
 #include <algorithm>
 #include <cctype>
@@ -19,29 +15,15 @@
 #include "nutrition_calculator.h"
 #include "measure_converter.h"
 #include "sqlmanager.h"
+#include "http_client.h"
 
 using json = nlohmann::json;
 
 namespace {
 
-    struct HttpHandle {
-        HINTERNET h;
-
-        explicit HttpHandle(HINTERNET handle) : h(handle) {}
-
-        ~HttpHandle() {
-            if (h) WinHttpCloseHandle(h);
-        }
-
-        HttpHandle(const HttpHandle&) = delete;
-        HttpHandle& operator=(const HttpHandle&) = delete;
-    };
-
-    // Результат запроса: код ответа и тело.
-    struct HttpResult {
-        DWORD status = 0;   // 0: запрос вообще не удалось выполнить (нет сети, таймаут)
-        std::string body;
-    };
+    // После обрыва связи новые запросы к USDA на время не отправляются,
+    // чтобы не ждать таймаут на каждом ингредиенте.
+    std::chrono::steady_clock::time_point usda_blocked_until{};
 
     std::string url_encode(const std::string& value) {
         std::string result;
@@ -113,95 +95,8 @@ namespace {
 
     // END HELPERS
 
-    // Адрес состоит только из ASCII (всё лишнее уже закодировано),
-    // поэтому простое расширение символов безопасно.
-    std::wstring to_wide(const std::string& ascii) {
-        return std::wstring(ascii.begin(), ascii.end());
-    }
-
-    HttpResult http_get(const std::wstring& path) {
-        HttpResult result;
-
-        HttpHandle session(WinHttpOpen(
-            L"CookingAssistant/1.0",
-            WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
-            WINHTTP_NO_PROXY_NAME,
-            WINHTTP_NO_PROXY_BYPASS,
-            0
-        ));
-
-        if (!session.h) return result;
-
-        WinHttpSetTimeouts(session.h, 5000, 5000, 10000, 10000);
-
-        HttpHandle connection(WinHttpConnect(
-            session.h,
-            L"api.nal.usda.gov",
-            INTERNET_DEFAULT_HTTPS_PORT,
-            0
-        ));
-
-        if (!connection.h) return result;
-
-        HttpHandle request(WinHttpOpenRequest(
-            connection.h,
-            L"GET",
-            path.c_str(),
-            nullptr,
-            WINHTTP_NO_REFERER,
-            WINHTTP_DEFAULT_ACCEPT_TYPES,
-            WINHTTP_FLAG_SECURE
-        ));
-
-        if (!request.h) return result;
-
-        if (!WinHttpSendRequest(
-            request.h,
-            WINHTTP_NO_ADDITIONAL_HEADERS,
-            0,
-            WINHTTP_NO_REQUEST_DATA,
-            0,
-            0,
-            0
-        )) return result;
-
-        if (!WinHttpReceiveResponse(request.h, nullptr))
-            return result;
-
-        // 1. Получаем HTTP-статус.
-        DWORD status = 0;
-        DWORD status_size = sizeof(status);
-
-        if (!WinHttpQueryHeaders(
-            request.h,
-            WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
-            WINHTTP_HEADER_NAME_BY_INDEX,
-            &status,
-            &status_size,
-            WINHTTP_NO_HEADER_INDEX
-        )) return result;
-
-        result.status = status;
-
-        // 2. Читаем тело ответа независимо от статуса.
-        DWORD available = 0;
-
-        while (WinHttpQueryDataAvailable(request.h, &available) && available > 0) {
-            std::string buffer(available, '\0');
-            DWORD downloaded = 0;
-
-            if (!WinHttpReadData(
-                request.h,
-                buffer.data(),
-                available,
-                &downloaded
-            )) break;
-
-            result.body.append(buffer.data(), downloaded);
-        }
-
-        // 3. Решение по статусу принимает вызывающий код.
-        return result;
+    Http::Response http_get(const std::string& path) {
+        return Http::get("api.nal.usda.gov", path);
     }
 
     bool should_ignore_nutrition(
@@ -377,7 +272,8 @@ namespace FoodDataCentral {
 
 
     std::optional<Nutrition> get_nutrition_uncached(
-        const std::string& ingredient_name
+        const std::string& ingredient_name,
+        bool& temporary_failure
     ) {
         // 1. Ключ из переменной окружения. Его нигде не печатаем.
         char* raw_key = nullptr;
@@ -405,8 +301,8 @@ namespace FoodDataCentral {
         // 2. Сначала запрос с фильтром по типам данных.
         // Если сервер отклонил его (400), повторяем запрос без фильтра:
         // так сразу видно, виноват ли фильтр.
-        HttpResult response = http_get(
-            to_wide(build_search_path(key, ingredient_name, true))
+        Http::Response response = http_get(
+            build_search_path(key, ingredient_name, true)
         );
 
         if (response.status == 400) {
@@ -414,12 +310,17 @@ namespace FoodDataCentral {
                 "retrying without it\n";
 
             response = http_get(
-                to_wide(build_search_path(key, ingredient_name, false))
+                build_search_path(key, ingredient_name, false)
             );
         }
 
         if (response.status != 200) {
+            // Временные ошибки не кэшируются.
+            temporary_failure = response.status == 0 ||
+                response.status == 429 || response.status >= 500;
             if (response.status == 0) {
+                usda_blocked_until = std::chrono::steady_clock::now() +
+                    std::chrono::seconds(60);
                 std::cout << "[USDA] No response (network problem?)\n";
             }
             else if (response.status == 403) {
@@ -486,9 +387,15 @@ namespace FoodDataCentral {
         if (cached != cache.end()) {
             return cached->second;
         }
+        if (std::chrono::steady_clock::now() < usda_blocked_until) {
+            return std::nullopt;
+        }
+        bool temporary_failure = false;
         const std::optional<Nutrition> result =
-            get_nutrition_uncached(ingredient_name);
-        cache.emplace(std::move(key), result);
+            get_nutrition_uncached(ingredient_name, temporary_failure);
+        if (!temporary_failure) {
+            cache.emplace(std::move(key), result);
+        }
         return result;
     }
 

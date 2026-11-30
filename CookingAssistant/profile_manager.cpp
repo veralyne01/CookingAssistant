@@ -5,6 +5,10 @@
 
 #include <nlohmann/json.hpp>
 
+#include <system_error>
+
+#include "file_utils.h"
+
 using json = nlohmann::json;
 
 void ProfileManager::save_user_to_file(const User& user) {
@@ -22,17 +26,16 @@ void ProfileManager::save_user_to_file(const User& user) {
       {"disliked_products", user.disliked_products},
       {"disliked_dishes", user.disliked_dishes}};
 
-  std::ofstream file("profile.json");
-  if (!file.is_open()) {
+  if (!FileUtils::write_file_atomic(FileUtils::data_path("profile.json"),
+                                    profile.dump(4))) {
     std::cerr << "Failed to save profile!\n";
     return;
   }
-  file << profile.dump(4);
   std::cout << "Profile saved!\n";
 }
 
 void ProfileManager::read_user_from_file(User& user) {
-  std::ifstream file("profile.json");
+  std::ifstream file(FileUtils::data_path("profile.json"));
   if (!file.is_open()) {
     return;
   }
@@ -58,4 +61,10 @@ void ProfileManager::read_user_from_file(User& user) {
   } catch (const json::exception& exception) {
     std::cerr << "Invalid profile JSON: " << exception.what() << '\n';
   }
+}
+
+bool ProfileManager::delete_profile() {
+  std::error_code error;
+  std::filesystem::remove(FileUtils::data_path("profile.json"), error);
+  return !error;
 }

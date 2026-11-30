@@ -10,6 +10,7 @@
 #include "food_data_central.h"
 #include "Reasoner.h"
 #include "recipe_storage.h"
+#include "allergens.h"
 #include "user.h"
 
 namespace Picker {
@@ -27,6 +28,22 @@ const std::vector<std::string> SNACK_KEYWORDS = {
     "cake"};
 
 namespace {
+
+Sources default_sources() {
+  return {[](const std::string& query) { return MealDB::search_by_name(query); },
+          [](Dish& dish) { FoodDataCentral::calculate_dish(dish); }};
+}
+
+Sources& sources() {
+  static Sources current = default_sources();
+  return current;
+}
+
+void remember(Http::NetStatus& target, Http::NetStatus status) {
+  if (target == Http::NetStatus::Ok) {
+    target = status;
+  }
+}
 
 bool is_disliked(const Dish& dish, const User& user) {
   for (const std::string& disliked : user.disliked_dishes) {
@@ -64,6 +81,14 @@ std::optional<Dish> choose_best(const std::vector<Dish>& dishes,
 
 }
 
+void set_sources(Sources replacement) {
+  sources() = std::move(replacement);
+}
+
+void reset_sources() {
+  sources() = default_sources();
+}
+
 std::vector<Dish> remove_allergens(const std::vector<Dish>& dishes,
                                    const User& user) {
   std::vector<Dish> result;
@@ -71,7 +96,7 @@ std::vector<Dish> remove_allergens(const std::vector<Dish>& dishes,
     bool excluded = is_disliked(dish, user);
     for (const Ingredient& ingredient : dish.ingredients) {
       for (const std::string& allergen : user.allergens) {
-        if (Auxiliary::contains_ci(ingredient.name, allergen)) {
+        if (Allergens::matches(ingredient.name, allergen)) {
           excluded = true;
           break;
         }
@@ -89,7 +114,9 @@ std::vector<Dish> remove_allergens(const std::vector<Dish>& dishes,
 
 std::vector<Dish> find_candidates(
     const User& user, const std::string& category, bool include_local,
-    const std::unordered_set<std::string>& used_ids) {
+    const std::unordered_set<std::string>& used_ids,
+    Http::NetStatus* network) {
+  Http::NetStatus status = Http::NetStatus::Ok;
   std::vector<Dish> result;
   std::unordered_set<std::string> seen;
   const std::vector<Dish> liked_recipes = RecipeStorage::load_liked_recipes();
@@ -119,7 +146,13 @@ std::vector<Dish> find_candidates(
 
   if (terms != search_terms.end()) {
     for (const std::string& term : terms->second) {
-      for (Dish& dish : MealDB::search_by_name(term)) {
+      MealDB::SearchResult found = sources().search(term);
+      remember(status, found.status);
+      if (found.status == Http::NetStatus::NoConnection ||
+          found.status == Http::NetStatus::RateLimited) {
+        break;  // остальные запросы тоже не пройдут
+      }
+      for (Dish& dish : found.dishes) {
         dish.category = category;
         if (is_used(dish, used_ids) ||
             (!include_local && !dish.id.empty() && liked_ids.count(dish.id) > 0) ||
@@ -132,6 +165,9 @@ std::vector<Dish> find_candidates(
     }
   }
 
+  if (network != nullptr) {
+    *network = status;
+  }
   return remove_allergens(result, user);
 }
 
@@ -142,7 +178,7 @@ std::vector<ScoredDish> get_scored_candidates(
   scored.reserve(dishes.size());
   for (const Dish& source_dish : dishes) {
     Dish dish = source_dish;
-    FoodDataCentral::calculate_dish(dish);
+    sources().calculate(dish);
     const double score = Reasoner::total_compliance(dish, user, category);
     scored.push_back({std::move(dish), score});
   }
@@ -157,15 +193,17 @@ std::vector<ScoredDish> sort_candidates(std::vector<ScoredDish> dishes) {
   return dishes;
 }
 
-std::optional<Dish> find_suitable_dish(
+Selection find_suitable_dish(
     User& user, const std::string& category, bool include_local,
     const std::unordered_set<std::string>& used_ids) {
-  const std::vector<Dish> candidates =
-      find_candidates(user, category, include_local, used_ids);
-  return choose_best(candidates, user, category);
+  Selection selection;
+  const std::vector<Dish> candidates = find_candidates(
+      user, category, include_local, used_ids, &selection.network);
+  selection.dish = choose_best(candidates, user, category);
+  return selection;
 }
 
-std::vector<std::optional<Dish>> suggest_daily_menu(
+DailyMenu suggest_daily_menu(
     User& user, std::unordered_set<std::string>* used_ids) {
   std::unordered_set<std::string> local_used;
   if (used_ids == nullptr) {
@@ -195,11 +233,14 @@ std::vector<std::optional<Dish>> suggest_daily_menu(
   }
   std::vector<std::optional<Dish>> menu;
   menu.reserve(categories.size());
+  Http::NetStatus network = Http::NetStatus::Ok;
 
   bool has_new_dish = false;
   for (const std::string& category : categories) {
+    Http::NetStatus status = Http::NetStatus::Ok;
     std::vector<Dish> candidates =
-        find_candidates(user, category, true, *used_ids);
+        find_candidates(user, category, true, *used_ids, &status);
+    remember(network, status);
     std::vector<Dish> local_candidates;
     std::vector<Dish> new_candidates;
 
@@ -233,12 +274,14 @@ std::vector<std::optional<Dish>> suggest_daily_menu(
     menu.push_back(std::move(selected));
   }
 
-  if (!has_new_dish) {
+  if (!has_new_dish && network == Http::NetStatus::Ok) {
     for (std::size_t index = 0; index < menu.size(); ++index) {
       if (menu[index].has_value()) {
         const std::string category = categories[index];
-        std::optional<Dish> fresh = find_suitable_dish(
-            user, category, false, *used_ids);
+        Selection selection =
+            find_suitable_dish(user, category, false, *used_ids);
+        remember(network, selection.network);
+        std::optional<Dish>& fresh = selection.dish;
         if (fresh.has_value()) {
           if (!menu[index]->id.empty()) {
             used_ids->erase(menu[index]->id);
@@ -253,7 +296,7 @@ std::vector<std::optional<Dish>> suggest_daily_menu(
     }
   }
 
-  return menu;
+  return {std::move(menu), network};
 }
 
 }
