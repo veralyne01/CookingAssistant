@@ -25,7 +25,7 @@ double User::count_target_calories(const User& user) {
   const double calories = count_appr_calories(user);
   if (calories <= 0.0 || user.weight <= 0.0 || user.height <= 0.0 ||
       user.age <= 0) {
-    return 0.0;  // профиль заполнен не полностью
+    return 0.0;
   }
   double target = calories;
   if (user.target == "weight_loss") {

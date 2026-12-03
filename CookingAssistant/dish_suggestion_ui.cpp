@@ -1,6 +1,7 @@
 #include "ui.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <optional>
 #include <unordered_set>
@@ -60,7 +61,14 @@ void show_result(Dish& dish, User& user, bool allow_feedback) {
   }
 
   std::cout << "\n" << Limits::kIngredientWarning << "\n";
-  std::cout << "\nINGREDIENTS:\n";
+  const double portion = dish.portion > 0.0 ? dish.portion : 1.0;
+  const bool is_partial_portion = std::abs(portion - 1.0) > 1e-9;
+
+  std::cout << "\nINGREDIENTS";
+  if (is_partial_portion) {
+    std::cout << " (amounts for the whole recipe)";
+  }
+  std::cout << ":\n";
   for (const Ingredient& ingredient : dish.ingredients) {
     std::cout << " - " << ingredient.name;
     if (!ingredient.measure.empty()) {
@@ -70,12 +78,20 @@ void show_result(Dish& dish, User& user, bool allow_feedback) {
   }
 
   FoodDataCentral::calculate_dish(dish);
-  std::cout << "\nNUTRITION:\n"
-            << "Calories: " << dish.total_nutrition.calories << " kcal\n"
-            << "Proteins: " << dish.total_nutrition.proteins << " g\n"
-            << "Fats: " << dish.total_nutrition.fats << " g\n"
-            << "Carbohydrates: " << dish.total_nutrition.carbohydrates
-            << " g\n";
+  std::cout << "\nNUTRITION";
+  if (is_partial_portion) {
+    std::cout << " (your portion: " << std::llround(portion * 100.0)
+              << "% of the recipe)";
+  }
+  std::cout << ":\n"
+            << "Calories: "
+            << std::llround(dish.total_nutrition.calories * portion)
+            << " kcal\n"
+            << "Proteins: " << dish.total_nutrition.proteins * portion
+            << " g\n"
+            << "Fats: " << dish.total_nutrition.fats * portion << " g\n"
+            << "Carbohydrates: "
+            << dish.total_nutrition.carbohydrates * portion << " g\n";
 
   for (const std::string& problem : NutritionCheck::find_problems(dish)) {
     std::cout << "Warning: " << problem << ".\n";
@@ -123,11 +139,25 @@ std::vector<Dish> show_daily_menu(
   Picker::DailyMenu selected = Picker::suggest_daily_menu(user, used_ids);
   std::vector<Dish> menu;
   for (std::optional<Dish>& dish : selected.dishes) {
-    if (!dish.has_value()) {
-      continue;
+    if (dish.has_value()) {
+      menu.push_back(std::move(*dish));
     }
-    show_result(*dish, user);
-    menu.push_back(std::move(*dish));
+  }
+  Picker::fit_portions(menu, user.calorie_norm);
+  for (Dish& dish : menu) {
+    show_result(dish, user);
+  }
+  if (!menu.empty()) {
+    long long total_calories = 0;
+    for (const Dish& dish : menu) {
+      total_calories += std::llround(dish.total_nutrition.calories *
+                                     (dish.portion > 0.0 ? dish.portion : 1.0));
+    }
+    std::cout << "\nDAILY TOTAL: " << total_calories << " kcal";
+    if (user.calorie_norm > 0) {
+      std::cout << " (daily target: " << user.calorie_norm << " kcal)";
+    }
+    std::cout << '\n';
   }
   if (selected.network != Http::NetStatus::Ok) {
     std::cout << Http::describe(selected.network) << '\n';
@@ -212,7 +242,6 @@ void show_saved_menus(User& user) {
     }
     std::cout << "Enter menu number or 0 to cancel.\n";
     const int choice = read_menu_option(0, static_cast<int>(menus.size()));
-    // На конце ввода read_menu_option возвращает максимум: не удаляем.
     if (choice == 0 || !std::cin) {
       continue;
     }

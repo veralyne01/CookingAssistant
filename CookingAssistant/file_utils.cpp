@@ -55,7 +55,7 @@ bool has_data(const fs::path& dir) {
   return !dir.empty() && fs::exists(dir / "meal_rules.json", error);
 }
 
-}  // namespace
+}
 
 void set_base_dir(const fs::path& dir) {
   base_dir = dir;
@@ -65,7 +65,6 @@ fs::path find_base_dir(const fs::path& current_dir, const fs::path& exe_dir) {
   if (has_data(current_dir)) {
     return current_dir;
   }
-  // Релиз: файлы лежат рядом с exe. Сборка VS: на несколько уровней выше.
   fs::path dir = exe_dir;
   for (int level = 0; level < 4 && !dir.empty(); ++level) {
     if (has_data(dir)) {
@@ -120,4 +119,4 @@ bool write_file_atomic(const fs::path& path, std::string_view content) {
   return renamed;
 }
 
-}  // namespace FileUtils
+}

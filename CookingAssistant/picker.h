@@ -23,7 +23,6 @@ struct ScoredDish {
   double parameter = 0.0;
 };
 
-// Внешние источники подбора. В тестах заменяются подставными данными.
 struct Sources {
   std::function<MealDB::SearchResult(const std::string&)> search;
   std::function<void(Dish&)> calculate;
@@ -33,7 +32,6 @@ void reset_sources();
 
 struct Selection {
   std::optional<Dish> dish;
-  // Не Ok и dish пуст: подбор не удался из-за сети, а не из-за ограничений.
   Http::NetStatus network = Http::NetStatus::Ok;
 };
 
@@ -42,6 +40,7 @@ struct DailyMenu {
   Http::NetStatus network = Http::NetStatus::Ok;
 };
 
+void fit_portions(std::vector<Dish>& menu, int calorie_norm);
 std::vector<Dish> remove_allergens(const std::vector<Dish>& dishes,
                                    const User& user);
 std::vector<Dish> find_candidates(const User& user,

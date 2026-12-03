@@ -10,4 +10,4 @@ inline void clear_screen() {
 #endif
 }
 
-}  // namespace UI
+}

@@ -171,17 +171,13 @@ namespace MeasureConverter {
             return std::nullopt;
         }
 
-        // Примерные массы штучных продуктов в граммах (съедобная часть).
-        // 0: для этого размера значения нет.
         struct PieceWeight {
             const char* name;
             double small_size;
-            double medium_size;  // также "piece" и число без единицы
+            double medium_size;
             double large_size;
         };
 
-        // Порядок важен: более длинные названия стоят раньше коротких
-        // (eggplant до egg, sweet potato до potato).
         const PieceWeight kPieceWeights[] = {
             {"eggplant", 350, 450, 550},
             {"egg white", 27, 33, 38},
@@ -269,7 +265,6 @@ namespace MeasureConverter {
             return std::nullopt;
         }
 
-        // Приблизительная масса одной щепотки.
         std::optional<double> get_pinch_weight(
             const std::string& raw_name
         ) {

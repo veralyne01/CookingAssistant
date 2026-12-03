@@ -21,8 +21,6 @@ using json = nlohmann::json;
 
 namespace {
 
-    // После обрыва связи новые запросы к USDA на время не отправляются,
-    // чтобы не ждать таймаут на каждом ингредиенте.
     std::chrono::steady_clock::time_point usda_blocked_until{};
 
     std::string url_encode(const std::string& value) {
@@ -45,11 +43,6 @@ namespace {
         return result;
     }
 
-    // BEGIN HELPERS
-
-    // Убирает пробелы, переводы строк и кавычки по краям ключа.
-    // Невидимый символ в ключе (например, '\r' или пробел) попадает прямо в строку запроса,
-    // и nginx отвечает на такой запрос "400 Bad Request".
     std::string clean_key(const std::string& raw) {
         auto is_junk = [](unsigned char c) {
             return std::isspace(c) || c == '"' || c == '\'';
@@ -64,7 +57,6 @@ namespace {
         return raw.substr(begin, end - begin);
     }
 
-    // Ключ api.data.gov состоит только из латинских букв и цифр.
     bool key_looks_valid(const std::string& key) {
         if (key.empty()) return false;
 
@@ -74,9 +66,6 @@ namespace {
         return true;
     }
 
-    // Адрес запроса поиска в том виде, как он показан в документации USDA.
-    // restrict_types = true добавляет фильтр по типам данных (обычные продукты):
-    // запятая без кодирования, пробел как %20, без скобок.
     std::string build_search_path(
         const std::string& key,
         const std::string& query,
@@ -93,8 +82,6 @@ namespace {
         return path;
     }
 
-    // END HELPERS
-
     Http::Response http_get(const std::string& path) {
         return Http::get("api.nal.usda.gov", path);
     }
@@ -103,7 +90,6 @@ namespace {
         const std::string& ingredient_name,
         const std::string& measure
     ) {
-        // Приводим строку к нижнему регистру.
         auto normalize = [](std::string value) {
             std::transform(
                 value.begin(),
@@ -120,14 +106,12 @@ namespace {
         const std::string name = normalize(ingredient_name);
         const std::string amount = normalize(measure);
 
-        // Не учитываем неопределённые количества.
         if (amount.find("to taste") != std::string::npos ||
             amount.find("pinch") != std::string::npos ||
             amount.find("garnish") != std::string::npos) {
             return true;
         }
 
-        // Список соли и специй, калорийность которых игнорируем.
         const std::vector<std::string> ignored_ingredients = {
             "salt",
             "sea salt",
@@ -200,7 +184,6 @@ namespace {
             std::string unit =
                 nutrient.value("unitName", "");
 
-            // Приводим единицы измерения к нижнему регистру.
             std::transform(
                 unit.begin(),
                 unit.end(),
@@ -275,7 +258,6 @@ namespace FoodDataCentral {
         const std::string& ingredient_name,
         bool& temporary_failure
     ) {
-        // 1. Ключ из переменной окружения. Его нигде не печатаем.
         char* raw_key = nullptr;
         size_t raw_key_size = 0;
 
@@ -289,7 +271,6 @@ namespace FoodDataCentral {
         free(raw_key);
 
         if (!key_looks_valid(key)) {
-            // Показываем только длину, а не сам ключ.
             std::cout << "[USDA] FDC_API_KEY looks wrong (length "
                 << key.size()
                 << "): it must contain only letters and digits\n";
@@ -298,9 +279,6 @@ namespace FoodDataCentral {
 
         std::cout << "[USDA] Searching: " << ingredient_name << '\n';
 
-        // 2. Сначала запрос с фильтром по типам данных.
-        // Если сервер отклонил его (400), повторяем запрос без фильтра:
-        // так сразу видно, виноват ли фильтр.
         Http::Response response = http_get(
             build_search_path(key, ingredient_name, true)
         );
@@ -315,7 +293,6 @@ namespace FoodDataCentral {
         }
 
         if (response.status != 200) {
-            // Временные ошибки не кэшируются.
             temporary_failure = response.status == 0 ||
                 response.status == 429 || response.status >= 500;
             if (response.status == 0) {

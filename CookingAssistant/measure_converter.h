@@ -41,18 +41,15 @@ namespace MeasureConverter {
         bool estimated = false;
     };
 
-    // Разбирает строку с мерой.
     std::optional<ParsedMeasure> parse_measure(
         const std::string& measure
     );
 
-    // Переводит распознанную меру в граммы.
     std::optional<WeightResult> convert_to_grams(
         const std::string& ingredient_name,
         const ParsedMeasure& measure
     );
 
-    // Полный процесс: строка меры -> граммы.
     std::optional<WeightResult> get_weight(
         const std::string& ingredient_name,
         const std::string& measure

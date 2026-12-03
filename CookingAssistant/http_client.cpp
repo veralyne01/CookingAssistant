@@ -21,7 +21,6 @@ struct Handle {
   Handle& operator=(const Handle&) = delete;
 };
 
-// Адрес состоит только из ASCII, поэтому расширение символов безопасно.
 std::wstring to_wide(const std::string& ascii) {
   return std::wstring(ascii.begin(), ascii.end());
 }
@@ -62,7 +61,6 @@ Response get_once(const std::string& host, const std::string& path) {
   response.status = static_cast<int>(status);
   while (true) {
     DWORD available = 0;
-    // Обрыв во время чтения: неполное тело не возвращаем.
     if (!WinHttpQueryDataAvailable(request.h, &available)) return {};
     if (available == 0) break;
     std::string chunk(available, '\0');
@@ -75,7 +73,7 @@ Response get_once(const std::string& host, const std::string& path) {
   return response;
 }
 
-}  // namespace
+}
 
 NetStatus classify(int http_status) {
   if (http_status == 200) return NetStatus::Ok;
@@ -119,4 +117,4 @@ const char* describe(NetStatus status) {
   return "Unknown network error.";
 }
 
-}  // namespace Http
+}
