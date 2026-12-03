@@ -40,4 +40,6 @@ struct Dish {
     Nutrition total_nutrition;
 
     bool nutrition_complete = false;
+
+    double portion = 1.0;
 };

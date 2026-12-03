@@ -1,6 +1,7 @@
 #include "picker.h"
 
 #include <algorithm>
+#include <cmath>
 #include <random>
 #include <unordered_map>
 #include <utility>
@@ -60,15 +61,26 @@ bool is_used(const Dish& dish,
   return !dish.id.empty() && used_ids.count(dish.id) > 0;
 }
 
-std::optional<Dish> choose_best(const std::vector<Dish>& dishes,
-                                const User& user,
-                                const std::string& category) {
+constexpr double kLikedBonus = 0.1;
+
+std::optional<Dish> choose_best(
+    const std::vector<Dish>& dishes, const User& user,
+    const std::string& category,
+    const std::unordered_set<std::string>* liked_ids = nullptr) {
   if (dishes.empty()) {
     return std::nullopt;
   }
 
-  std::vector<ScoredDish> scored = sort_candidates(
-      get_scored_candidates(dishes, user, category));
+  std::vector<ScoredDish> scored =
+      get_scored_candidates(dishes, user, category);
+  if (liked_ids != nullptr) {
+    for (ScoredDish& item : scored) {
+      if (!item.dish.id.empty() && liked_ids->count(item.dish.id) > 0) {
+        item.parameter += kLikedBonus;
+      }
+    }
+  }
+  scored = sort_candidates(std::move(scored));
   if (scored.empty()) {
     return std::nullopt;
   }
@@ -87,6 +99,51 @@ void set_sources(Sources replacement) {
 
 void reset_sources() {
   sources() = default_sources();
+}
+
+void fit_portions(std::vector<Dish>& menu, int calorie_norm) {
+  for (Dish& dish : menu) {
+    dish.portion = 1.0;
+  }
+  if (calorie_norm <= 0) {
+    return;
+  }
+
+  std::vector<Dish*> scalable;
+  double share_sum = 0.0;
+  double fixed_calories = 0.0;
+  for (Dish& dish : menu) {
+    const double share = Reasoner::meal_fraction(dish.category);
+    if (dish.total_nutrition.calories > 0.0 && share > 0.0) {
+      scalable.push_back(&dish);
+      share_sum += share;
+    } else {
+      fixed_calories += dish.total_nutrition.calories;
+    }
+  }
+  if (scalable.empty()) {
+    return;
+  }
+
+  const double budget = static_cast<double>(calorie_norm) - fixed_calories;
+  if (budget <= 0.0) {
+    return;
+  }
+
+  long long remaining = std::llround(budget);
+  for (std::size_t index = 0; index < scalable.size(); ++index) {
+    Dish& dish = *scalable[index];
+    long long target = remaining;
+    if (index + 1 < scalable.size()) {
+      const double share = Reasoner::meal_fraction(dish.category) / share_sum;
+      target = std::min(remaining, std::llround(budget * share));
+    }
+    if (target <= 0) {
+      continue;
+    }
+    remaining -= target;
+    dish.portion = static_cast<double>(target) / dish.total_nutrition.calories;
+  }
 }
 
 std::vector<Dish> remove_allergens(const std::vector<Dish>& dishes,
@@ -150,7 +207,7 @@ std::vector<Dish> find_candidates(
       remember(status, found.status);
       if (found.status == Http::NetStatus::NoConnection ||
           found.status == Http::NetStatus::RateLimited) {
-        break;  // остальные запросы тоже не пройдут
+        break;
       }
       for (Dish& dish : found.dishes) {
         dish.category = category;
@@ -238,26 +295,12 @@ DailyMenu suggest_daily_menu(
   bool has_new_dish = false;
   for (const std::string& category : categories) {
     Http::NetStatus status = Http::NetStatus::Ok;
-    std::vector<Dish> candidates =
+    const std::vector<Dish> candidates =
         find_candidates(user, category, true, *used_ids, &status);
     remember(network, status);
-    std::vector<Dish> local_candidates;
-    std::vector<Dish> new_candidates;
-
-    for (Dish& dish : candidates) {
-      const bool is_local = !dish.id.empty() && local_ids.count(dish.id) > 0;
-      if (is_local) {
-        local_candidates.push_back(std::move(dish));
-      } else {
-        new_candidates.push_back(std::move(dish));
-      }
-    }
 
     std::optional<Dish> selected =
-        choose_best(local_candidates, user, category);
-    if (!selected.has_value()) {
-      selected = choose_best(new_candidates, user, category);
-    }
+        choose_best(candidates, user, category, &local_ids);
 
     if (selected.has_value()) {
       if (!selected->id.empty()) {

@@ -23,6 +23,7 @@ private:
     );
     static double cuisine_compliance(const json& f, const Dish& dish);
 public:
+    static double meal_fraction(const std::string& category);
     static double total_compliance(
         const Dish& dish,
         const User& user,

@@ -223,7 +223,6 @@ namespace UI {
 	}
 
 
-	// Выбор категорий из указанного раздела JSON.
 	std::vector<std::string> choose_categories(
 		const std::string& section,
 		const std::vector<std::pair<std::string, std::string>>& options

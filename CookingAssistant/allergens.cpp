@@ -10,7 +10,6 @@ namespace {
 
 using Table = std::unordered_map<std::string, std::vector<std::string>>;
 
-// Дополнительные названия, в которых аллерген не назван прямо.
 const Table kSynonyms = {
     {"wheat",
      {"flour", "soy sauce", "soya sauce", "beer", "penne", "fusilli",
@@ -25,7 +24,6 @@ const Table kSynonyms = {
     {"almond", {"marzipan"}},
 };
 
-// Фразы, которые содержат слово, но не содержат сам аллерген.
 const Table kExceptions = {
     {"egg", {"eggplant", "egg plant", "reggiano"}},
     {"bread", {"gingerbread spice"}},
@@ -57,7 +55,7 @@ std::string erase_phrases(std::string text, const std::string& keyword) {
   return text;
 }
 
-}  // namespace
+}
 
 bool matches(const std::string& ingredient_name, const std::string& keyword) {
   const std::string key = Auxiliary::lower(keyword);
@@ -77,4 +75,4 @@ bool matches(const std::string& ingredient_name, const std::string& keyword) {
   return false;
 }
 
-}  // namespace Allergens
+}

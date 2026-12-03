@@ -6,14 +6,11 @@
 namespace NutritionCheck {
 namespace {
 
-// Значения для всего рецепта: TheMealDB не сообщает число порций.
 constexpr double kMinDishCalories = 50.0;
 constexpr double kMaxDishCalories = 6000.0;
-// Допустимое расхождение с оценкой 4*Б + 9*Ж + 4*У. Клетчатка и алкоголь
-// дают расхождения, поэтому допуск широкий.
 constexpr double kMacroTolerance = 0.25;
 
-}  // namespace
+}
 
 std::vector<std::string> find_problems(const Dish& dish) {
   std::vector<std::string> problems;
@@ -42,4 +39,4 @@ std::vector<std::string> find_problems(const Dish& dish) {
   return problems;
 }
 
-}  // namespace NutritionCheck
+}

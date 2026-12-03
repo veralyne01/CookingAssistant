@@ -78,7 +78,8 @@ json dish_to_json(const Dish& dish) {
             {"proteins", dish.total_nutrition.proteins},
             {"fats", dish.total_nutrition.fats},
             {"carbohydrates", dish.total_nutrition.carbohydrates}}},
-          {"nutrition_complete", dish.nutrition_complete}};
+          {"nutrition_complete", dish.nutrition_complete},
+          {"portion", dish.portion}};
 }
 
 Nutrition nutrition_from_json(const json& value) {
@@ -100,6 +101,10 @@ Dish dish_from_json(const json& value) {
   dish.cuisine = value.value("cuisine", std::string{});
   dish.servings = value.value("servings", 1);
   dish.nutrition_complete = value.value("nutrition_complete", false);
+  dish.portion = value.value("portion", 1.0);
+  if (!(dish.portion > 0.0)) {
+    dish.portion = 1.0;
+  }
 
   if (value.contains("total_nutrition") && value.at("total_nutrition").is_object()) {
     dish.total_nutrition = nutrition_from_json(value.at("total_nutrition"));
@@ -321,7 +326,6 @@ bool delete_favorite_menu(std::size_t index) {
   if (!data.contains("menus") || !data.at("menus").is_array()) {
     return false;
   }
-  // Индекс считается так же, как в load_favorite_menus: только массивы.
   json& menus = data["menus"];
   std::size_t current = 0;
   for (auto it = menus.begin(); it != menus.end(); ++it) {

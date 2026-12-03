@@ -1,4 +1,3 @@
-//Поиск по MealDB.com; конечный результат - массив из 20 блюд
 #include "meal_db_search.h"
 #include <nlohmann/json.hpp>
 #include <cctype>
@@ -84,7 +83,6 @@ namespace {
             if (root.contains("meals") && root.at("meals").is_array()) return root.at("meals");
         }
         catch (const json::exception&) {
-            // битый ответ считаем отсутствием данных
         }
         return json::array();
     }
@@ -113,7 +111,6 @@ namespace MealDB {
                 result.status = Http::NetStatus::BadResponse;
                 return result;
             }
-            // "meals": null означает, что ничего не найдено.
             if (root.at("meals").is_array()) {
                 for (const auto& m : root.at("meals")) {
                     result.dishes.push_back(dish_from_json(m));

@@ -190,6 +190,7 @@
     <ClInclude Include="CookingAssistant\sqlmanager.h" />
     <ClInclude Include="CookingAssistant\ui.h" />
     <ClInclude Include="CookingAssistant\user.h" />
+    <ClInclude Include="tests\test_framework.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CookingAssistant\CookingAssistant.rc" />

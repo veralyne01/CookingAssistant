@@ -37,7 +37,6 @@ std::vector<std::string> choose_categories(
 std::vector<std::string> add_category_from_json(
     std::vector<std::string> list, const std::string& section,
     const std::string& category, const nlohmann::json& rules);
-// Пустое значение: пользователь выбрал "Back".
 std::optional<std::string> choose_meal_category();
 void quick_selection_menu(User& user);
 void show_result(Dish& dish, User& user, bool allow_feedback = true);

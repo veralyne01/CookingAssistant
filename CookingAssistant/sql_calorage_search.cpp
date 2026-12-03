@@ -8,7 +8,6 @@
 namespace SQLManager {
 	void fill_nutrients(std::vector<Ingredient>& ingredients) {
 		sqlite3* db = nullptr;
-		// SQLite ожидает путь в UTF-8.
 		const auto utf8 =
 			FileUtils::data_path("data/cookingassistant_foods.sqlite").u8string();
 		const std::string db_path(utf8.begin(), utf8.end());

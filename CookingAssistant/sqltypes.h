@@ -1,18 +1,3 @@
-/********************************************************
-*                                                       *
-*   Copyright (C) Microsoft. All rights reserved.       *
-*                                                       *
-********************************************************/
-
-//-----------------------------------------------------------------------------
-// File:			sqltypes.h
-//
-// Contents: 		This file defines the types used in ODBC
-//
-// Comments:
-//
-//-----------------------------------------------------------------------------
-
 #if defined(_MSC_VER) && (_MSC_VER > 1000)
 #pragma once
 #endif
@@ -26,16 +11,14 @@
 #if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 
 
-/* if ODBCVER is not defined, default to ODBC 3.80 */
 #ifndef ODBCVER
 #define ODBCVER	0x0380
-#endif  /* ODBCVER */
+#endif
 
 #ifdef __cplusplus
-extern "C" { 			/* Assume C declarations for C++   */
-#endif  /* __cplusplus */
+extern "C" {
+#endif
 
-/* environment specific definitions */
 #ifndef EXPORT
 #define EXPORT
 #endif
@@ -48,7 +31,6 @@ extern "C" { 			/* Assume C declarations for C++   */
 
 #ifndef RC_INVOKED
 
-/* API declaration data types */
 typedef unsigned char   SQLCHAR;
 #if (ODBCVER >= 0x0300)
 typedef signed char     SQLSCHAR;
@@ -70,7 +52,6 @@ typedef int           SQLSETPOSIROW;
 #define SQLSETPOSIROW   SQLUSMALLINT
 #endif
 
-//For Backward compatibility
 #ifdef WIN32
 typedef SQLULEN			SQLROWCOUNT;
 typedef SQLULEN			SQLROWSETSIZE;
@@ -93,21 +74,19 @@ typedef unsigned char   SQLTIMESTAMP;
 typedef unsigned char   SQLVARCHAR;
 #endif
 
-/* function return type */
 typedef SQLSMALLINT     SQLRETURN;
 
-/* generic data structures */
 #if (ODBCVER >= 0x0300)
 #if defined(WIN32) || defined(_WIN64)
 typedef void*					SQLHANDLE;
 #else
 typedef SQLINTEGER              SQLHANDLE;
-#endif	/* defined(WIN32) || defined(_WIN64) */
+#endif
 typedef SQLHANDLE               SQLHENV;
 typedef SQLHANDLE               SQLHDBC;
 typedef SQLHANDLE               SQLHSTMT;
 typedef SQLHANDLE               SQLHDESC;
-#else //ODBCVER < 0x0300
+#else
 #if defined(WIN32) || defined(_WIN64)
 typedef void*					SQLHENV;
 typedef void*					SQLHDBC;
@@ -116,10 +95,9 @@ typedef void*					SQLHSTMT;
 typedef SQLINTEGER              SQLHENV;
 typedef SQLINTEGER              SQLHDBC;
 typedef SQLINTEGER              SQLHSTMT;
-#endif  /* defined(WIN32) || defined(_WIN64) */
-#endif /* ODBCVER >= 0x0300 */
+#endif
+#endif
 
-/* SQL portable types for C */
 typedef unsigned char           UCHAR;
 typedef signed char             SCHAR;
 typedef SCHAR                   SQLSCHAR;
@@ -152,13 +130,11 @@ typedef HWND                    SQLHWND;
 #elif defined (UNIX)
 typedef Widget                  SQLHWND;
 #else
-/* placehold for future O/S GUI window handle definition */
 typedef SQLPOINTER              SQLHWND;
 #endif
 
 #ifndef	__SQLDATE
 #define	__SQLDATE
-/* transfer types for DATE, TIME, TIMESTAMP */
 typedef struct tagDATE_STRUCT
 {
         SQLSMALLINT    year;
@@ -168,7 +144,7 @@ typedef struct tagDATE_STRUCT
 
 #if (ODBCVER >= 0x0300)
 typedef DATE_STRUCT	SQL_DATE_STRUCT;
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
 typedef struct tagTIME_STRUCT
 {
@@ -179,7 +155,7 @@ typedef struct tagTIME_STRUCT
 
 #if (ODBCVER >= 0x0300)
 typedef TIME_STRUCT	SQL_TIME_STRUCT;
-#endif /* ODBCVER >= 0x0300 */
+#endif
 
 typedef struct tagTIMESTAMP_STRUCT
 {
@@ -194,13 +170,8 @@ typedef struct tagTIMESTAMP_STRUCT
 
 #if (ODBCVER >= 0x0300)
 typedef TIMESTAMP_STRUCT	SQL_TIMESTAMP_STRUCT;
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
-
-/*
- * enumerations for DATETIME_INTERVAL_SUBCODE values for interval data types
- * these values are from SQL-92
- */
 
 #if (ODBCVER >= 0x0300)
 typedef enum
@@ -220,7 +191,7 @@ typedef enum
 	SQL_IS_MINUTE_TO_SECOND			= 13
 } SQLINTERVAL;
 
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
 #if (ODBCVER >= 0x0300)
 typedef struct tagSQL_YEAR_MONTH
@@ -249,41 +220,36 @@ typedef struct tagSQL_INTERVAL_STRUCT
 
 } SQL_INTERVAL_STRUCT;
 
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
-#endif	/* __SQLDATE	*/
+#endif
 
-/* the ODBC C types for SQL_C_SBIGINT and SQL_C_UBIGINT */
 #if (ODBCVER >= 0x0300)
 #if (_MSC_VER >= 900)
 #define ODBCINT64	__int64
 #endif
 
-/* If using other compilers, define ODBCINT64 to the
-	approriate 64 bit integer type */
 #ifdef ODBCINT64
 typedef ODBCINT64	SQLBIGINT;
 typedef unsigned ODBCINT64	SQLUBIGINT;
 #endif
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
-/* internal representation of numeric data type */
 #if (ODBCVER >= 0x0300)
 #define SQL_MAX_NUMERIC_LEN		16
 typedef struct tagSQL_NUMERIC_STRUCT
 {
 	SQLCHAR		precision;
 	SQLSCHAR	scale;
-	SQLCHAR		sign;	/* 1 if positive, 0 if negative */
+	SQLCHAR		sign;
 	SQLCHAR		val[SQL_MAX_NUMERIC_LEN];
 } SQL_NUMERIC_STRUCT;
-#endif  /* ODBCVER >= 0x0300 */
+#endif
 
 #if (ODBCVER >= 0x0350)
 #ifdef GUID_DEFINED
 typedef GUID	SQLGUID;
 #else
-/* size is 16 */
 typedef struct  tagSQLGUID
 {
     DWORD Data1;
@@ -291,8 +257,8 @@ typedef struct  tagSQLGUID
     WORD Data3;
     BYTE Data4[ 8 ];
 } SQLGUID;
-#endif  /* GUID_DEFINED */
-#endif  /* ODBCVER >= 0x0350 */
+#endif
+#endif
 
 typedef SQLULEN         BOOKMARK;
 
@@ -306,17 +272,17 @@ typedef unsigned short SQLWCHAR;
 typedef SQLWCHAR        SQLTCHAR;
 #else
 typedef SQLCHAR         SQLTCHAR;
-#endif  /* UNICODE */
+#endif
 
 
-#endif     /* RC_INVOKED */
+#endif
 
 
 #ifdef __cplusplus
-}                                    /* End of extern "C" { */
-#endif  /* __cplusplus */
+}
+#endif
 
-#endif /* WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP) */
+#endif
 #pragma endregion
 
-#endif /* #ifndef __SQLTYPES */
+#endif

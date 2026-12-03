@@ -102,26 +102,28 @@ double Reasoner::user_preferences_compliance(
         (likes + dislikes);
 }
 
+double Reasoner::meal_fraction(const std::string& category) {
+    if (category == "breakfast") {
+        return 0.30;
+    }
+    if (category == "lunch") {
+        return 0.40;
+    }
+    if (category == "dinner") {
+        return 0.20;
+    }
+    if (category == "snack") {
+        return 0.10;
+    }
+    return 0.0;
+}
+
 double Reasoner::calorage_compliance(
     const User& user,
     const Dish& dish
 ) {
-    double meal_fraction = 0.0;
-
-    if (dish.category == "breakfast") {
-        meal_fraction = 0.30;
-    }
-    else if (dish.category == "lunch") {
-        meal_fraction = 0.40;
-    }
-    else if (dish.category == "dinner") {
-        meal_fraction = 0.20;
-    }
-    else if (dish.category == "snack") {
-        meal_fraction = 0.10;
-    }
-
-    const double target = user.calorie_norm * meal_fraction;
+    const double target =
+        user.calorie_norm * meal_fraction(dish.category);
 
     if (target <= 0.0) {
         return 0.0;
