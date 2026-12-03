@@ -1,0 +1,524 @@
+{
+  "liked_recipes": [
+    {
+      "area": "Cambodia",
+      "category": "breakfast",
+      "cuisine": "",
+      "id": "53502",
+      "ingredients": [
+        {
+          "measure": "1 cup",
+          "name": "Rice Flour",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 127.2,
+          "weight_is_estimated": true
+        },
+        {
+          "measure": "1/4 cup",
+          "name": "Cornstarch",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 381.0,
+            "carbohydrates": 91.3,
+            "fats": 0.1,
+            "proteins": 0.3
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1 1/4 cup",
+          "name": "Coconut Milk",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 197.0,
+            "carbohydrates": 2.0,
+            "fats": 21.0,
+            "proteins": 2.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "3/4 cup",
+          "name": "Water",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1/2 tsp",
+          "name": "Ground Turmeric",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1/2 lb",
+          "name": "Pork belly slices",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1 cup",
+          "name": "Bean Sprouts",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1/2",
+          "name": "Onion",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 40.0,
+            "carbohydrates": 9.3,
+            "fats": 0.1,
+            "proteins": 1.1
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "2 tablespoons",
+          "name": "Vegetable Oil",
+          "nutrition_calculated": true,
+          "nutrition_for_amount": {
+            "calories": 241.33200000000002,
+            "carbohydrates": 0.0,
+            "fats": 27.3,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 884.0,
+            "carbohydrates": 0.0,
+            "fats": 100.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 27.3,
+          "weight_is_estimated": true
+        },
+        {
+          "measure": "Splash",
+          "name": "Fish Sauce",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        }
+      ],
+      "instructions": "Whisk together rice flour, cornstarch, coconut milk, water, and turmeric in a bowl until smooth, then let rest for 15 minutes—this hydrates the flour for better texture.\r\nHeat a 10-inch non-stick skillet over medium-high heat (375°F) and add 1/2 tablespoon of vegetable oil.\r\nSauté pork belly slices for 3–4 minutes until lightly browned, then push to one side of the skillet.\r\nAdd onion slices and cook for 1 minute until slightly softened.\r\nStir the batter briefly and pour about 1/2 cup into the skillet, immediately swirling to coat the bottom thinly.\r\nScatter bean sprouts over half of the pancake and cover the skillet with a lid for 2 minutes to steam the sprouts.\r\nUncover and cook for another 3–4 minutes until the edges curl and turn golden brown and crispy.\r\nFold the pancake in half over the bean sprouts using a spatula, then transfer to a plate.\r\nRepeat steps 2–8 with remaining batter and ingredients, adding oil as needed to prevent sticking.\r\nServe immediately with fish sauce for dipping.",
+      "name": "Khmer Banh Xeo – Cambodian Savory Pancake",
+      "nutrition_complete": false,
+      "servings": 1,
+      "total_nutrition": {
+        "calories": 241.33200000000002,
+        "carbohydrates": 0.0,
+        "fats": 27.3,
+        "proteins": 0.0
+      }
+    },
+    {
+      "area": "Spanish",
+      "category": "lunch",
+      "cuisine": "Spanish",
+      "id": "53156",
+      "ingredients": [
+        {
+          "measure": "2 tbsp",
+          "name": "Extra Virgin Olive Oil",
+          "nutrition_calculated": true,
+          "nutrition_for_amount": {
+            "calories": 241.33200000000002,
+            "carbohydrates": 0.0,
+            "fats": 27.3,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 884.0,
+            "carbohydrates": 0.0,
+            "fats": 100.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 27.3,
+          "weight_is_estimated": true
+        },
+        {
+          "measure": "800g",
+          "name": "Pork belly slices",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 800.0,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "150g",
+          "name": "Black Pudding",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 150.0,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "100g",
+          "name": "Bacon lardon",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 100.0,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1 chopped",
+          "name": "Onion",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 40.0,
+            "carbohydrates": 9.3,
+            "fats": 0.1,
+            "proteins": 1.1
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "2",
+          "name": "Red Pepper",
+          "nutrition_calculated": true,
+          "nutrition_for_amount": {
+            "calories": 74.39999999999999,
+            "carbohydrates": 14.399999999999999,
+            "fats": 0.72,
+            "proteins": 2.4
+          },
+          "nutrition_per_100g": {
+            "calories": 31.0,
+            "carbohydrates": 6.0,
+            "fats": 0.3,
+            "proteins": 1.0
+          },
+          "weight_grams": 240.0,
+          "weight_is_estimated": true
+        },
+        {
+          "measure": "1 chopped",
+          "name": "Plum Tomatoes",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "8",
+          "name": "Garlic Clove",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 24.0,
+          "weight_is_estimated": true
+        },
+        {
+          "measure": "4 teaspoons",
+          "name": "Paprika",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 282.0,
+            "carbohydrates": 54.0,
+            "fats": 12.9,
+            "proteins": 14.1
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1/2 teaspoon",
+          "name": "Chilli Flakes",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "200g",
+          "name": "Dried white beans",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 200.0,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1 1/2 L",
+          "name": "Chicken Stock",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 16.0,
+            "carbohydrates": 1.0,
+            "fats": 0.5,
+            "proteins": 1.0
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "6 parts",
+          "name": "Thyme",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 276.0,
+            "carbohydrates": 63.9,
+            "fats": 7.4,
+            "proteins": 9.1
+          },
+          "weight_grams": null,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "375g",
+          "name": "Paella Rice",
+          "nutrition_calculated": false,
+          "nutrition_for_amount": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "nutrition_per_100g": {
+            "calories": 0.0,
+            "carbohydrates": 0.0,
+            "fats": 0.0,
+            "proteins": 0.0
+          },
+          "weight_grams": 375.0,
+          "weight_is_estimated": false
+        },
+        {
+          "measure": "1",
+          "name": "Lemon Juice",
+          "nutrition_calculated": true,
+          "nutrition_for_amount": {
+            "calories": 18.7,
+            "carbohydrates": 5.865,
+            "fats": 0.17,
+            "proteins": 0.34
+          },
+          "nutrition_per_100g": {
+            "calories": 22.0,
+            "carbohydrates": 6.9,
+            "fats": 0.2,
+            "proteins": 0.4
+          },
+          "weight_grams": 85.0,
+          "weight_is_estimated": true
+        }
+      ],
+      "instructions": "step 1\r\nHeat oven to 200C/180C/gas 6. Heat half the oil in a deep frying or sauté pan (or shallow casserole dish) measuring around 30cm in diameter. Over a high heat, colour the pork belly slices on each side in several batches, then transfer to a bowl. Add the remaining oil to the pan and lower the heat to medium, then add the black pudding and bacon and fry all over for several mins. Remove with a slotted spoon. Fry the onion and peppers for around 10 mins until soft and pale gold, then add the tomato and cook until soft. Add the garlic, smoked paprika and chilli flakes and cook for another 2 mins, then put the pork, black pudding and bacon back in the pan. Add the beans, stock and whichever herb you're using, and bring everything to the boil.\r\n\r\nstep 2\r\nSprinkle the rice around the pork belly, pushing it underneath the stock. Let the stock come to the boil again, season well, then transfer to the oven (leave it uncovered). Cook for 20 mins without stirring, then check to see how the rice is doing. The rice should be tender and the stock absorbed. If it’s not ready, put back in the oven for another 5 mins, then check again. Taste for seasoning.\r\n\r\nstep 3\r\nSqueeze lemon juice over the top and drizzle over some extra virgin olive oil just before serving, if you like.",
+      "name": "Arroz al horno (baked rice)",
+      "nutrition_complete": false,
+      "servings": 1,
+      "total_nutrition": {
+        "calories": 334.432,
+        "carbohydrates": 20.265,
+        "fats": 28.19,
+        "proteins": 2.7399999999999998
+      }
+    }
+  ],
+  "menu_used_recipe_ids": [
+    "53502"
+  ],
+  "seen_recipe_ids": [
+    "53502",
+    "53156",
+    "53503",
+    "53569"
+  ]
+}

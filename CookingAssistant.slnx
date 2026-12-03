@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="CookingAssistant/CookingAssistant.vcxproj" />
+  <Project Path="CookingAssistant.vcxproj" Id="bb80fdfa-cda2-4bbb-8fbd-9a81445d63fd" />
 </Solution>

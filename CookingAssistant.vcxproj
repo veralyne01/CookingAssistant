@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{04e8221a-180e-41d9-ba5e-6acb56f53540}</ProjectGuid>
+    <ProjectGuid>{bb80fdfa-cda2-4bbb-8fbd-9a81445d63fd}</ProjectGuid>
     <RootNamespace>CookingAssistant</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -77,8 +77,10 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -95,8 +97,10 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -111,11 +115,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>odbc32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -130,8 +135,10 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -140,8 +147,67 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CookingAssistant.cpp" />
+    <ClCompile Include="CookingAssistant\allergens.cpp" />
+    <ClCompile Include="CookingAssistant\file_utils.cpp" />
+    <ClCompile Include="CookingAssistant\http_client.cpp" />
+    <ClCompile Include="CookingAssistant\nutrition_check.cpp" />
+    <ClCompile Include="CookingAssistant\recipe_storage.cpp" />
+    <ClCompile Include="CookingAssistant\auxiliary.cpp" />
+    <ClCompile Include="CookingAssistant\cooking_assistant.cpp" />
+    <ClCompile Include="CookingAssistant\dish_suggestion_ui.cpp" />
+    <ClCompile Include="CookingAssistant\food_data_central.cpp" />
+    <ClCompile Include="CookingAssistant\meal_db_search.cpp" />
+    <ClCompile Include="CookingAssistant\measure_converter.cpp" />
+    <ClCompile Include="CookingAssistant\menu.cpp" />
+    <ClCompile Include="CookingAssistant\nutrition_calculator.cpp" />
+    <ClCompile Include="CookingAssistant\picker.cpp" />
+    <ClCompile Include="CookingAssistant\profile_manager.cpp" />
+    <ClCompile Include="CookingAssistant\profile_ui.cpp" />
+    <ClCompile Include="CookingAssistant\reasoner.cpp" />
+    <ClCompile Include="CookingAssistant\sql_calorage_search.cpp" />
+    <ClCompile Include="CookingAssistant\user.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CookingAssistant\allergens.h" />
+    <ClInclude Include="CookingAssistant\file_utils.h" />
+    <ClInclude Include="CookingAssistant\http_client.h" />
+    <ClInclude Include="CookingAssistant\nutrition_check.h" />
+    <ClInclude Include="CookingAssistant\recipe_storage.h" />
+    <ClInclude Include="CookingAssistant\app_limits.h" />
+    <ClInclude Include="CookingAssistant\console.h" />
+    <ClInclude Include="CookingAssistant\auxiliary.h" />
+    <ClInclude Include="CookingAssistant\dishes.h" />
+    <ClInclude Include="CookingAssistant\enums.h" />
+    <ClInclude Include="CookingAssistant\food_data_central.h" />
+    <ClInclude Include="CookingAssistant\groups.h" />
+    <ClInclude Include="CookingAssistant\meal_db_search.h" />
+    <ClInclude Include="CookingAssistant\measure_converter.h" />
+    <ClInclude Include="CookingAssistant\nutrition_calculator.h" />
+    <ClInclude Include="CookingAssistant\picker.h" />
+    <ClInclude Include="CookingAssistant\profile_manager.h" />
+    <ClInclude Include="CookingAssistant\reasoner.h" />
+    <ClInclude Include="CookingAssistant\sqltypes.h" />
+    <ClInclude Include="CookingAssistant\sqlmanager.h" />
+    <ClInclude Include="CookingAssistant\ui.h" />
+    <ClInclude Include="CookingAssistant\user.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="CookingAssistant\CookingAssistant.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CookingAssistant\CookingAssistant.vcxproj" />
+    <None Include="CookingAssistant\CookingAssistant.vcxproj.filters" />
+    <None Include="CookingAssistant\profile.json" />
+    <None Include="CookingAssistant\README.md" />
+    <None Include="CookingAssistant\recipes.json" />
+    <None Include="meal_rules.json" />
+    <None Include="survey_results.json" />
+  </ItemGroup>
+  <!-- Файлы данных кладутся рядом с exe, чтобы релиз запускался из любой папки. -->
+  <Target Name="CopyDataFiles" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)meal_rules.json;$(ProjectDir)survey_results.json" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)data\cookingassistant_foods.sqlite" DestinationFolder="$(OutDir)data" SkipUnchangedFiles="true" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
