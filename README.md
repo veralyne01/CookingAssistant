@@ -1,16 +1,148 @@
-# Cooking Assistant
+# Cooking Assistant (v1.0.0)
 
-Console C++20 application for recipe suggestions and nutritional calculations.
+Консольное приложение на C++17 для персонального подбора рецептов, расчёта пищевой ценности (КБЖУ) и составления рационов на день и неделю с учётом профиля пользователя, аллергенов и пищевых предпочтений[cite: 28, 43, 44].
 
-## Refactored structure
-- Domain choices are string keys backed by dictionaries in `enums.h` (`Values`).
-- User profile is stored in `profile.json`.
-- Meal selection accepts numeric input through a reusable range validator.
-- TheMealDB searches use the Breakfast category and keyword searches for lunch, dinner and snacks; candidate lists are capped at 20 and de-duplicated.
-- USDA nutrition parsing accepts numeric JSON values and numeric strings; invalid/non-numeric nutrient values are skipped.
+---
 
-## API limitation
-TheMealDB does not provide native Lunch, Dinner or Snack categories in the same way it provides Breakfast. Those options are therefore approximated by recipe-name keyword searches. The application may return fewer than 20 dishes if the API does not yield enough unique recipes or the allergen filter removes them.
+## Содержание
+- [Основные возможности](#основные-возможности)
+- [Архитектура и структура проекта](#архитектура-и-структура-проекта)
+- [Алгоритмы и логика работы](#алгоритмы-и-логика-работы)
+- [Внешние API и источники данных](#внешние-api-и-источники-данных)
+- [Конфигурация и файлы данных](#конфигурация-и-файлы-данных)
+- [Сборка и тестирование](#сборка-и-тестирование)
 
-## Build
-Open `CookingAssistant.vcxproj` in Visual Studio. The project uses WinHTTP and nlohmann/json. API key for USDA is read from the `FDC_API_KEY` environment variable.
+---
+
+## Основные возможности
+
+* **Управление профилем пользователя (`User`, `ProfileManager`, `UI`)**:
+  * Хранение антропометрических данных (возраст `18–100`, пол, вес, рост), цели (`weight_loss`, `maintenance`, `weight_gain`) и уровня физической активности[cite: 6, 14, 35, 50].
+  * Автоматический расчёт базового и целевого суточного калоража по формуле Миффлина — Сан Жеора с возможностью ручной корректировки в безопасных границах (`1200–6000` ккал для женщин, `1500–6000` ккал для мужчин)[cite: 6, 37, 49].
+  * Учёт аллергенов, любимых и нелюбимых продуктов, а также чёрного списка блюд (`disliked_dishes`)[cite: 35, 50].
+* **Быстрый подбор блюд и составление меню (`Picker`, `Reasoner`)**:
+  * Точечный подбор рецепта по приёму пищи: завтрак (`breakfast`), обед (`lunch`), ужин (`dinner`), перекус (`snack`)[cite: 12, 33].
+  * Генерация сбалансированного меню на 1 день (4 приёма пищи) и на 7 дней с отслеживанием уже использованных рецептов (`used_ids`)[cite: 12, 33].
+  * Автоматическое масштабирование порций (`fit_portions`) под дневную норму калорий пользователя[cite: 33].
+* **Фильтрация аллергенов (`Allergens`)**:
+  * Проверка ингредиентов с учётом синонимов (например, *wheat* → *flour, soy sauce, penne, ciabatta*) и безопасных исключений (например, *milk* не срабатывает на *coconut milk, almond milk, oat milk*, а *egg* — на *eggplant*)[cite: 4].
+* **Конвертация мер и расчёт КБЖУ (`MeasureConverter`, `SQLManager`, `FoodDataCentral`, `NutritionCalculator`, `NutritionCheck`)**:
+  * Парсинг текстовых мер из рецептов (граммы, унции, фунты, миллилитры, чашки, столовые/чайные ложки, штуки, зубчики, щепотки) и перевод в граммы с учётом плотности и среднего веса продуктов[cite: 26, 27].
+  * Двухуровневый поиск нутриентов: сначала в локальной БД SQLite, затем через REST API USDA FoodData Central[cite: 18, 28, 45].
+  * Валидация корректности КБЖУ блюда (проверка полноты расчёта ингредиентов и соответствия калорийности формуле Атуотера $4\text{Б} + 9\text{Ж} + 4\text{У}$)[cite: 31].
+* **Локальное хранилище и избранное (`RecipeStorage`)**:
+  * Сохранение понравившихся рецептов, истории просмотров, избранных блюд и недельных/дневных меню с атомарной записью на диск (`write_file_atomic`)[cite: 16, 40].
+
+---
+
+## Архитектура и структура проекта
+
+### Точка входа и пользовательский интерфейс (CLI)
+| Файл | Назначение |
+| :--- | :--- |
+| `cooking_assistant.cpp` | Точка входа `main()`. Настраивает кодировку консоли Windows (`CP_UTF8`), инициализирует `User` и запускает главное меню[cite: 10]. |
+| `ui.h`, `Menu.cpp` | Главное меню приложения (9 пунктов), ввод опций с валидацией и экран «О программе» (`show_about`)[cite: 28, 48]. |
+| `profile_ui.cpp` | Интерактивное создание, просмотр, редактирование и полный сброс профиля пользователя[cite: 37]. |
+| `dish_suggestion_ui.cpp` | Отображение карточек рецептов, расчётного КБЖУ, предупреждений, дневных/недельных меню, сбор обратной связи (лайк/дизлайк/избранное)[cite: 12]. |
+| `console.h` | Утилита очистки экрана консоли (`clear_screen`)[cite: 9]. |
+
+### Доменные модели и бизнес-логика
+| Файл | Назначение |
+| :--- | :--- |
+| `user.h`, `User.cpp` | Модель пользователя и расчёт суточной нормы калорий[cite: 49, 50]. |
+| `dishes.h` | Структуры данных `Nutrition`, `Ingredient`, `Dish`[cite: 13]. |
+| `enums.h`, `groups.h`, `app_limits.h` | Словари категорий, коэффициентов активности, списков аллергенов/диет/кухонь и константы ограничений[cite: 6, 14, 20]. |
+| `Picker.cpp`, `picker.h` | Оркестратор поиска кандидатов, фильтрации аллергенов, ранжирования, случайного выбора из топ-3 и подгонки размеров порций[cite: 33, 34]. |
+| `Reasoner.cpp`, `Reasoner.h` | Система скоринга блюд (`total_compliance`) по соответствию приёму пищи, вкусам пользователя, калорийности и статистике опроса[cite: 38, 39]. |
+| `allergens.cpp`, `allergens.h` | Модуль сопоставления ингредиентов с аллергенами пользователя с учётом синонимов и исключений[cite: 4, 5]. |
+
+### Нутрициология и конвертация единиц
+| Файл | Назначение |
+| :--- | :--- |
+| `measure_converter.cpp`, `measure_converter.h` | Регулярный парсер мер и конвертер объёмных/штучных величин в граммы[cite: 26, 27]. |
+| `nutrition_calculator.cpp`, `nutrition_calculator.h` | Пересчёт нутриентов со 100 г на фактический вес ингредиента и суммирование по блюду[cite: 29, 30]. |
+| `nutrition_check.cpp`, `nutrition_check.h` | Проверка аномалий в расчётах КБЖУ блюда[cite: 31, 32]. |
+
+### Сеть, базы данных и хранение файлов
+| Файл | Назначение |
+| :--- | :--- |
+| `http_client.cpp`, `http_client.h` | HTTPS-клиент поверх Windows `WinHTTP` с классификацией сетевых ошибок и экспоненциальными повторами (`with_retries`)[cite: 21, 22]. |
+| `meal_db_search.cpp`, `meal_db_search.h` | Клиент API TheMealDB (поиск по названию, фильтрация по категории, поиск по ID)[cite: 23, 24]. |
+| `food_data_central.cpp`, `food_data_central.h` | Интеграция с USDA FoodData Central API, кэширование запросов в памяти и оркестрация расчёта КБЖУ блюда[cite: 18, 19]. |
+| `sql_calorage_search.cpp`, `sqlmanager.h` | Поиск нутриентов ингредиентов (и их алиасов) в локальной базе SQLite[cite: 45, 46]. |
+| `profile_manager.cpp`, `profile_manager.h` | Сериализация и десериализация `profile.json`[cite: 35, 36]. |
+| `recipe_storage.cpp`, `recipe_storage.h` | Управление локальной базой лайкнутых/просмотренных рецептов и избранных блюд/меню[cite: 40, 41]. |
+| `file_utils.cpp`, `file_utils.h`, `Auxiliary.cpp`, `Auxiliary.h` | Поиск рабочей директории с данными, атомарная перезапись файлов через `.tmp`, работа со строками и JSON[cite: 7, 8, 16, 17]. |
+
+---
+
+## Алгоритмы и логика работы
+
+### 1. Расчёт целевой калорийности (`User`)
+Базовый обмен веществ (BMR) вычисляется по формуле Миффлина — Сан Жеора и умножается на коэффициент физической активности (`1.2` — `1.9`)[cite: 14, 49]:
+$$\text{BMR} = 10 \cdot \text{weight}_{\text{кг}} + 625 \cdot \text{height}_{\text{м}} - 5 \cdot \text{age} + s$$
+где $s = +5$ для мужчин и $s = -161$ (в коде `+ 5.0 - 166.0`) для женщин[cite: 49].
+* Похудение (`weight_loss`): $\text{Target} = 0.85 \times \text{TDEE}$[cite: 49].
+* Поддержание (`maintenance`): $\text{Target} = 1.00 \times \text{TDEE}$[cite: 49].
+* Набор массы (`weight_gain`): $\text{Target} = 1.15 \times \text{TDEE}$[cite: 49].
+
+### 2. Оценка релевантности блюда (`Reasoner::total_compliance`)
+Итоговый рейтинг блюда для конкретного приёма пищи рассчитывается как взвешенная сумма четырёх факторов[cite: 38]:
+$$\text{Score} = 0.15 \cdot P_1 + 0.40 \cdot P_2 + 0.35 \cdot P_3 + 0.10 \cdot P_4$$
+* **$P_1$ (`meal_type_compliance`)**: соответствие ингредиентов правилам приёма пищи из `meal_rules.json`[cite: 38].
+* **$P_2$ (`user_preferences_compliance`)**: баланс совпадений с любимыми и нелюбимыми продуктами пользователя: $\frac{\text{likes} - \text{dislikes}}{\text{likes} + \text{dislikes}} \in [-1, 1]$[cite: 38].
+* **$P_3$ (`calorage_compliance`)**: близость калорийности блюда к целевой доле приёма пищи (**завтрак — 30%**, **обед — 40%**, **ужин — 20%**, **перекус — 10%**) с допуском отклонения $\pm 20\%$[cite: 38].
+* **$P_4$ (`cuisine_compliance`)**: популярность кухни по данным социологического опроса (`survey_results.json`, 47 респондентов)[cite: 25, 38].
+
+При выборе блюда `Picker::choose_best` добавляет бонус `+0.1` ранее лайкнутым рецептам и случайным образом выбирает одно из **топ-3** лучших блюд для разнообразия выдачи[cite: 33].
+
+### 3. Подгонка размеров порций (`Picker::fit_portions`)
+При составлении дневного меню блюда с известной калорийностью пропорционально масштабируются (через коэффициент `dish.portion`), чтобы суммарная калорийность дня соответствовала `user.calorie_norm` согласно долям приёмов пищи ($0.30 / 0.40 / 0.20 / 0.10$)[cite: 33, 38].
+
+---
+
+## Внешние API и источники данных
+
+1. **TheMealDB (`www.themealdb.com`)**[cite: 23]:
+   * Используется для получения рецептов, списка ингредиентов и пошаговых инструкций по ключевым словам приёмов пищи (`BREAKFAST_KEYWORDS`, `LUNCH_KEYWORDS`, `DINNER_KEYWORDS`, `SNACK_KEYWORDS`)[cite: 23, 33].
+2. **Локальная база SQLite (`data/cookingassistant_foods.sqlite`)**[cite: 43, 45]:
+   * Опциональная локальная БД (открывается в режиме `SQLITE_OPEN_READONLY`) с таблицами `ingredients` и `aliases` для быстрого офлайн-поиска КБЖУ на 100 г[cite: 43, 45].
+3. **USDA FoodData Central (`api.nal.usda.gov`)**[cite: 18]:
+   * Резервный источник нутриентов, если ингредиент не найден в SQLite[cite: 18].
+   * Требует переменную окружения **`FDC_API_KEY`** (ключ API USDA)[cite: 18]. Поддерживает фильтрацию по типам данных `SR Legacy,Foundation` и кэширование ответов на время сессии[cite: 18].
+
+---
+
+## Конфигурация и файлы данных
+
+Приложение ищет директорию с данными в следующем порядке приоритета (`FileUtils::data_path`)[cite: 16]:
+1. Путь из переменной окружения `COOKING_ASSISTANT_HOME`[cite: 16].
+2. Текущая рабочая директория или до 4 уровней вверх от директории исполняемого файла (по наличию файла-маркера `meal_rules.json`)[cite: 16].
+
+### Файлы данных в рабочей директории
+| Файл | Описание |
+| :--- | :--- |
+| `meal_rules.json` | Конфигурация групп продуктов, весов для приёмов пищи, комбинаций (`combos`), стоп-слов и справочников аллергенов[cite: 25]. |
+| `profile.json` | Профиль текущего пользователя и список `disliked_dishes`[cite: 35, 43]. |
+| `local_recipes.json` | Кэш понравившихся рецептов (`liked_recipes`), просмотренных ID (`seen_recipe_ids`) и история ротации для меню (`menu_used_recipe_ids`)[cite: 40, 43]. |
+| `favorites.json` | Избранные рецепты (`recipes`) и сохранённые дневные/недельные меню (`menus`)[cite: 15, 40, 43]. |
+| `survey_results.json` | Опциональный файл статистики опроса о пищевых привычках (используется в `Reasoner`)[cite: 25, 38]. |
+| `data/cookingassistant_foods.sqlite` | Опциональная база данных нутриентов SQLite[cite: 43, 45]. |
+
+---
+
+## Сборка и тестирование
+
+### Требования
+* **Компилятор**: с поддержкой **C++17** или новее (MSVC с `/W4 /permissive-`, GCC/Clang)[cite: 43, 44].
+* **Платформа**: Windows (для основного исполняемого файла используются `windows.h` и `winhttp.lib`; ядро `cooking_core` кроссплатформенно)[cite: 10, 21, 43, 44].
+* **Зависимости**:
+  * `nlohmann/json`[cite: 43, 44]
+  * `SQLite3`
+  * `WinHTTP` (`winhttp.lib`)[cite: 21, 43]
+  * `GoogleTest` (`GTest`, для сборки модульных тестов)[cite: 44]
+
+### Переменные окружения (опционально)
+```powershell
+set FDC_API_KEY=ваш_ключ_usda_fooddata_central
+set COOKING_ASSISTANT_HOME=C:\path\to\CookingAssistant
