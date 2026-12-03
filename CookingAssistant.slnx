@@ -3,5 +3,16 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/Tests/">
+    <File Path="CMakeLists.txt" />
+    <File Path="tests/allergen_tests.cpp" />
+    <File Path="tests/measure_converter_tests.cpp" />
+    <File Path="tests/picker_tests.cpp" />
+    <File Path="tests/profile_tests.cpp" />
+    <File Path="tests/scoring_tests.cpp" />
+    <File Path="tests/storage_tests.cpp" />
+    <File Path="tests/survey_tests.cpp" />
+    <File Path="tests/test_main.cpp" />
+  </Folder>
   <Project Path="CookingAssistant.vcxproj" Id="bb80fdfa-cda2-4bbb-8fbd-9a81445d63fd" />
 </Solution>
